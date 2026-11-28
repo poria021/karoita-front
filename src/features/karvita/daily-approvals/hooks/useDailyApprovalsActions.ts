@@ -95,12 +95,24 @@ export function useDailyApprovalsActions({
         return;
       }
       try {
-        const derived = await DailyApprovalsService.refreshTraineeDerived({
-          traineeId,
-          status,
-        });
+        // در real مقدار `derived.weeks` همیشه [] است (هفته‌ها lazy لود می‌شوند)؛
+        // merge مستقیم آن کارت‌های هفتهٔ فراگیر را بعد از ثبت نمره پاک می‌کرد.
+        // هفته‌ها را تازه می‌خوانیم تا وضعیت/نمرهٔ جدید دیده شود؛ اگر نتیجه خالی
+        // یا ناموفق بود، هفته‌های فعلیِ ردیف دست‌نخورده می‌مانند.
+        const [derived, weeks] = await Promise.all([
+          DailyApprovalsService.refreshTraineeDerived({ traineeId, status }),
+          DailyApprovalsService.loadTraineeWeeks(traineeId),
+        ]);
         list.patchItems((prev) =>
-          prev.map((row) => (row.id === traineeId ? { ...row, ...derived } : row))
+          prev.map((row) =>
+            row.id === traineeId
+              ? {
+                  ...row,
+                  ...derived,
+                  weeks: weeks.length > 0 ? weeks : row.weeks,
+                }
+              : row
+          )
         );
       } catch {
         // best-effort — اگر رفرشِ سبکِ این یک ردیف خطا بدهد، UI با آخرین
