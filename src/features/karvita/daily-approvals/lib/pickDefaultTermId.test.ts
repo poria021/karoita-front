@@ -4,33 +4,28 @@ import { pickDefaultTermId } from './pickDefaultTermId';
 
 describe('pickDefaultTermId', () => {
   it('فهرست خالی → رشتهٔ خالی', () => {
-    expect(pickDefaultTermId([], { newestLast: true })).toBe('');
+    expect(pickDefaultTermId([])).toBe('');
   });
 
-  it('real بدون پرچم ended (استاد) → آخرین ترم فهرست، نه قدیمی‌ترین', () => {
-    const terms = [{ id: 'old' }, { id: 'mid' }, { id: 'new' }];
-    expect(pickDefaultTermId(terms, { newestLast: true })).toBe('new');
+  it('بدون پرچم ended (استاد/معلم/مدیر) → اولین ترم فهرست = جدیدترین', () => {
+    const terms = [{ id: 'new' }, { id: 'mid' }, { id: 'old' }];
+    expect(pickDefaultTermId(terms)).toBe('new');
   });
 
-  it('mock → اولین ترم فهرست', () => {
-    const terms = [{ id: 'a' }, { id: 'b' }];
-    expect(pickDefaultTermId(terms, { newestLast: false })).toBe('a');
-  });
-
-  it('با پرچم ended → آخرین ترم باز', () => {
+  it('با پرچم ended → ترم باز', () => {
     const terms = [
-      { id: 'old', ended: true },
-      { id: 'open', ended: false },
       { id: 'closed', ended: true },
+      { id: 'open', ended: false },
+      { id: 'old', ended: true },
     ];
-    expect(pickDefaultTermId(terms, { newestLast: true })).toBe('open');
+    expect(pickDefaultTermId(terms)).toBe('open');
   });
 
-  it('همه ended → آخرین ترم فهرست', () => {
+  it('همه ended → اولین ترم فهرست = جدیدترین', () => {
     const terms = [
       { id: 'a', ended: true },
       { id: 'b', ended: true },
     ];
-    expect(pickDefaultTermId(terms, { newestLast: true })).toBe('b');
+    expect(pickDefaultTermId(terms)).toBe('a');
   });
 });

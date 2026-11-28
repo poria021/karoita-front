@@ -8,12 +8,46 @@ import {
   parseNestProfessorCapacity,
   parseNestSemesterBundle,
   selectedDaysToNestDays,
+  sortSemesterBundlesNewestFirst,
   termTitleFromBundle,
   toCapacityCourseFromLesson,
   toWriteDto,
 } from './real-organizational-capacities-mappers';
 
+type SortableBundle = Parameters<typeof sortSemesterBundlesNewestFirst>[0][number];
+
+function bundle(
+  id: string,
+  academicYear: string,
+  season: SortableBundle['season']
+): SortableBundle {
+  return { id, academicYear, season, structure: 'semester' };
+}
+
 describe('real organizational capacity mappers', () => {
+  it('sorts semester bundles newest first by academic year, then season', () => {
+    const sorted = sortSemesterBundlesNewestFirst([
+      bundle('a', '1404-1405', 'two'),
+      bundle('b', '۱۴۰۵-۱۴۰۶', 'one'),
+      bundle('c', '1404-1405', 'summer'),
+      bundle('d', '1405-1406', 'two'),
+      bundle('e', '1404-1405', 'one'),
+    ]);
+    expect(sorted.map((row) => row.id)).toEqual(['d', 'b', 'c', 'a', 'e']);
+  });
+
+  it('treats the later row as newer when year and season are identical, without mutating the input', () => {
+    const input = [
+      bundle('first', '1405-1406', 'one'),
+      bundle('second', '1405-1406', 'one'),
+    ];
+    expect(sortSemesterBundlesNewestFirst(input).map((row) => row.id)).toEqual([
+      'second',
+      'first',
+    ]);
+    expect(input.map((row) => row.id)).toEqual(['first', 'second']);
+  });
+
   it('maps capacity kind to semesters_all structure', () => {
     expect(nestStructureForCapacityKind('internship')).toBe('semester');
     expect(nestStructureForCapacityKind('apprenticeship')).toBe('podmani');

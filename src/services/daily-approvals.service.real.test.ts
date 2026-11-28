@@ -121,7 +121,9 @@ describe('DailyApprovalsService real fail-closed', () => {
     ).resolves.toEqual([
       { value: '1', label: 'هفته ۱', weekNumber: 1 },
     ]);
-    expect(listRealCapacityTerms).toHaveBeenCalledWith('internship');
+    expect(listRealCapacityTerms).toHaveBeenCalledWith('internship', {
+      newestFirst: true,
+    });
     expect(listRealCapacityCourses).toHaveBeenCalledWith('internship', 'sem-1');
     expect(getRealWeeksForLesson).toHaveBeenCalledWith('sem-1', 'l1');
 

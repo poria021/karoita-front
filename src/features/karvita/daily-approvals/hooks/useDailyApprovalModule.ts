@@ -60,7 +60,18 @@ export function useDailyApprovalModule(kind: DailyApprovalCourseKind) {
   );
 
   useEffect(() => {
-    if (courseModule && raw !== courseModule.id) writeModule(courseModule.id);
+    if (!courseModule || raw === courseModule.id) return;
+    // هنگام ناوبری از ماژول دیگر (میز کار، پیکربندی ظرفیت، ...) Next بعد از رندر اول pushState می‌زند
+    // و snapshot (`search`) از URL واقعی عقب است: `raw` خالی می‌ماند و اولین درس روی
+    // `?module=` درسی که کاربر از سایدبار زده بود نوشته می‌شد. تا هم‌گام شدن snapshot با URL زنده
+    // صبر می‌کنیم؛ با تغییر `raw` این effect دوباره اجرا می‌شود (مثل `useSyncedUrlParam`).
+    if (typeof window !== 'undefined') {
+      const liveRaw = new URLSearchParams(window.location.search).get(
+        EVALUATION_MODULE_PARAM
+      );
+      if (liveRaw !== raw) return;
+    }
+    writeModule(courseModule.id);
   }, [courseModule, raw, writeModule]);
 
   return { courseModule, courses, setModuleId: writeModule };
