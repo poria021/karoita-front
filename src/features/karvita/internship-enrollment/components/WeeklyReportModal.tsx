@@ -309,6 +309,7 @@ export function WeeklyReportModal({
                 rows={7}
                 locked={modal.locked}
                 value={modal.text}
+                scriptGuard="none"
                 placeholder="گزارش دقیق خود را طبق سرفصل‌ها و آیین‌نگارش آموزشی در این بخش بنویسید..."
                 onChange={(event) => modal.setText(event.target.value)}
               />
