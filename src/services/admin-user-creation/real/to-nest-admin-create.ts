@@ -15,22 +15,29 @@ export const NEST_ADMIN_STATUS_INACTIVE = 2;
 
 /** مثال CreateAdmin.phone در Swagger با صفر اول است (`0938…`)؛ فرانت ۱۰ رقم بدون پیشوند نگه می‌دارد. */
 export function toNestAdminPhone(mobile: string): string {
-  const digits = mobile.replace(/\D/g, '');
+  const digits = (mobile ?? '').replace(/\D/g, '');
   if (digits.length === 10 && digits.startsWith('9')) return `0${digits}`;
   if (digits.length === 11 && digits.startsWith('09')) return digits;
   return digits;
 }
 
-/** ۱۰ رقم ملی (۹xxxxxxxxx) برای مقایسهٔ 09 / +98 / ۱۰ رقم خام. */
-export function toComparableIranMobile(mobile: string): string {
-  const digits = mobile.replace(/\D/g, '');
+/**
+ * ۱۰ رقم ملی (۹xxxxxxxxx) برای مقایسهٔ 09 / +98 / ۱۰ رقم خام.
+ * ورودی null-safe است: کاربرانی که در Nest `phone` ندارند (مثلاً اکانت‌های
+ * بدون شماره) رشتهٔ خالی برمی‌گردانند و دیگر باعث TypeError نمی‌شوند.
+ */
+export function toComparableIranMobile(mobile: string | null | undefined): string {
+  const digits = (mobile ?? '').replace(/\D/g, '');
   if (digits.length === 12 && digits.startsWith('98')) return digits.slice(2);
   if (digits.length === 11 && digits.startsWith('09')) return digits.slice(1);
   if (digits.length === 10 && digits.startsWith('9')) return digits;
   return digits;
 }
 
-export function nestPhonesMatch(left: string, right: string): boolean {
+export function nestPhonesMatch(
+  left: string | null | undefined,
+  right: string | null | undefined
+): boolean {
   const a = toComparableIranMobile(left);
   const b = toComparableIranMobile(right);
   return a.length === 10 && a === b;
