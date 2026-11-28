@@ -74,7 +74,8 @@ function shouldSkipOpenCourseSelection(): boolean {
 export async function listRealDailyApprovalTerms(
   kind: ListDailyApprovalsInput['kind']
 ): Promise<DailyApprovalTermOption[]> {
-  const terms = await listRealCapacityTerms(kind);
+  // جدیدترین نیم‌سال اول — همهٔ نقش‌ها (و پیش‌فرض صفحه) به همین ترتیب تکیه می‌کنند.
+  const terms = await listRealCapacityTerms(kind, { newestFirst: true });
   if (shouldSkipOpenCourseSelection()) return terms;
 
   const open = await studentEnrollmentsApi

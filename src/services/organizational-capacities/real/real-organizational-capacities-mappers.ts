@@ -132,6 +132,33 @@ export function termTitleFromBundle(bundle: NestSemesterWithLessons): string {
   return `${table[season]} ${year}`.trim();
 }
 
+const SEASON_ORDER: Record<NestSemesterSeason, number> = {
+  one: 1,
+  two: 2,
+  summer: 3,
+};
+
+/**
+ * جدیدترین نیم‌سال اول: سال تحصیلی (سال شروع؛ `1405-1406` → 1405) و بعد فصل
+ * (تابستان بعد از دوم، دوم بعد از اول). به ترتیب پاسخ `semesters_all` نمی‌شود
+ * تکیه کرد؛ اگر سال و فصل یکی بود، ردیفِ دیرتر در پاسخ جدیدتر حساب می‌شود.
+ */
+export function sortSemesterBundlesNewestFirst(
+  bundles: readonly NestSemesterWithLessons[]
+): NestSemesterWithLessons[] {
+  return bundles
+    .map((bundle, index) => {
+      const year = persianToEnglishDigits(
+        (bundle.academicYears ?? bundle.academicYear ?? '').trim()
+      );
+      const startYear = Number(/\d{4}/.exec(year)?.[0] ?? 0);
+      const season = isSeason(bundle.season) ? bundle.season : 'one';
+      return { bundle, index, rank: startYear * 10 + SEASON_ORDER[season] };
+    })
+    .sort((left, right) => right.rank - left.rank || right.index - left.index)
+    .map(({ bundle }) => bundle);
+}
+
 export function parseNestSemesterBundle(
   raw: unknown
 ): NestSemesterWithLessons | null {

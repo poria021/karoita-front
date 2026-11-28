@@ -8,6 +8,7 @@ import {
   parseGeneralProfessorCapacity,
   parseNestProfessorCapacityList,
   parseNestSemesterBundle,
+  sortSemesterBundlesNewestFirst,
   termTitleFromBundle,
   toCapacityCourseFromLesson,
   toSnapshot,
@@ -92,9 +93,13 @@ async function resolveCatalog(
 }
 
 export async function listRealCapacityTerms(
-  kind: OrganizationalCapacityKind
+  kind: OrganizationalCapacityKind,
+  options?: { newestFirst?: boolean }
 ): Promise<Array<{ id: string; title: string }>> {
-  return termsFromBundles(await listSemesterBundles(kind));
+  const bundles = await listSemesterBundles(kind);
+  return termsFromBundles(
+    options?.newestFirst ? sortSemesterBundlesNewestFirst(bundles) : bundles
+  );
 }
 
 export async function listRealCapacityCourses(
