@@ -11,12 +11,9 @@ import { KvButton } from '@/components/shared/KvButton';
 import { KvCard, KvCardContent } from '@/components/shared/KvCard';
 import { KvTypography } from '@/components/shared/KvTypography';
 import { KvBusySurface } from '@/components/shared/table/KvBusySurface';
-import { useLearnerMaterialsBadge } from '@/features/karvita/course-materials/hooks/useLearnerMaterialsBadge';
 import { unknownErrorMessage } from '@/lib/unknown-error-message';
 import { InternshipEnrollmentService } from '@/services/internship-enrollment.service';
 import { RouteService } from '@/services/route.service';
-import { evaluationCourseFilterId } from '@/services/syllabus-config/course-catalog';
-import { catalogIdForKind } from '@/services/syllabus-config/syllabus-mappers';
 import { IS_REAL_MODE_STUB_ACTIVE } from '@/components/shared/RealModeStubNotice';
 import type {
   InternshipEnrollmentActor,
@@ -214,11 +211,6 @@ export function ScenarioTermActive({
     }
   };
 
-  const courseKey = evaluationCourseFilterId(
-    state.lessonId ?? catalogIdForKind(state.kind, state.level)
-  );
-  const materialsBadge = useLearnerMaterialsBadge(state.kind, courseKey);
-
   const selectedTermOutcome =
     termHistory.find((term) => term.termId === selectedTermId)?.outcome ?? null;
 
@@ -364,17 +356,7 @@ export function ScenarioTermActive({
                   prefetch
                 >
                   <FaIcon icon={faIcons.folderOpen} size="sm" />
-                  <span className="inline-flex items-center gap-kv-pair">
-                    صندوق جزوات
-                    {materialsBadge.hasNew ? (
-                      <Badge variant="danger" className="px-1.5 py-0 text-[0.65rem]">
-                        جزوه جدید
-                        {materialsBadge.newCount > 1
-                          ? ` (${toPersianDigits(materialsBadge.newCount)})`
-                          : ''}
-                      </Badge>
-                    ) : null}
-                  </span>
+                  صندوق جزوات
                 </Link>
               </KvButton>
               <KvButton
