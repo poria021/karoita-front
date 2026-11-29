@@ -195,7 +195,7 @@ export async function approveRealPrincipalSupervisorVisits(input: {
 }): Promise<void> {
   requireNestTransport('DailyApprovalsService.updatePrincipalSupervisorVisits');
   if (input.supervisorVisits.length === 0) {
-    throw new Error('حداقل یک روز بازدید استاد راهنما را انتخاب کنید.');
+    throw new Error('لطفاً بازدید استاد راهنما را تأیید کنید.');
   }
   await studentWeeksApi.approveMentorPresent(
     input.weekId,

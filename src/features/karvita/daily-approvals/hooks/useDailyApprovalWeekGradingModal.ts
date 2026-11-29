@@ -235,7 +235,7 @@ export function useDailyApprovalWeekGradingModal({
       // تأیید روزهای بازدید استاد مجاز است، نه پیام/امتیاز دوباره.
       if (principalAlreadySubmitted) {
         if (principalSupervisorVisits.length === 0) {
-          toast.error('لطفاً حداقل یک روز بازدید استاد راهنما را انتخاب کنید.');
+          toast.error('لطفاً بازدید استاد راهنما را تأیید کنید.');
           return;
         }
         await onSavePrincipalVisits({ principalSupervisorVisits });
