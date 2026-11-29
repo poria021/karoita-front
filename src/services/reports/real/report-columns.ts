@@ -225,7 +225,6 @@ const COLUMN_DEFS: Record<ReportSlug, ReportColumnDef[]> = {
     { id: 'name', title: 'نام', kind: 'text', sortKey: 'name' },
     { id: 'prov', title: 'استان', kind: 'text', sortKey: 'provName' },
     { id: 'city', title: 'شهر', kind: 'text', sortKey: 'cityName' },
-    { id: 'head', title: 'رئیس دانشکده', kind: 'text', sortKey: 'head' },
     { id: 'nP', title: 'تعداد اساتید', kind: 'count', sortKey: 'nP' },
     { id: 'n', title: 'تعداد فراگیران', kind: 'count', sortKey: 'n' },
   ],
