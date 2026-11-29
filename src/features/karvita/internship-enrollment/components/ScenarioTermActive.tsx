@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 
@@ -184,6 +184,17 @@ export function ScenarioTermActive({
     null
   );
   const [downloadingCard, setDownloadingCard] = useState(false);
+
+  // `activeWeek` یک snapshot از لحظهٔ کلیک روی کارت است؛ وقتی مودال متن/بازخورد
+  // گفتگو را می‌خواند و `onWeekUpdated` صدا می‌خورد، باید همین snapshot هم تازه شود
+  // وگرنه مودال همچنان هفتهٔ بدون متن/بازخورد را نشان می‌دهد.
+  const handleWeekUpdated = useCallback(
+    (updated: InternshipWeeklySession) => {
+      onWeekUpdated(updated);
+      setActiveWeek((prev) => (prev && prev.id === updated.id ? updated : prev));
+    },
+    [onWeekUpdated]
+  );
 
   const downloadReportCard = async (enrollmentId: string) => {
     if (!enrollmentId) {
@@ -409,7 +420,7 @@ export function ScenarioTermActive({
         }}
         onClose={() => setActiveWeek(null)}
         onReopen={setActiveWeek}
-        onWeekUpdated={onWeekUpdated}
+        onWeekUpdated={handleWeekUpdated}
       />
     </div>
   );

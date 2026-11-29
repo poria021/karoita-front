@@ -329,7 +329,13 @@ async function deriveDailyApprovalTraineeFields(
     loadRealDailyApprovalScoreSummary(enrollmentId),
   ]);
 
-  const hasSubmitted = false;
+  // `weeks` در لیست lazy است (خالی می‌آید)، پس «ارسال‌شده» را از گفتگوهای هفته‌ای
+  // تشخیص می‌دهیم: هر گفتگوی هفته که پیامی (گزارش فراگیر) دارد یا نخوانده دارد.
+  const hasSubmitted = conversations.some(
+    (c) =>
+      (c.type === 'week' || Boolean(c.weekId)) &&
+      ((c.lastMessageSequence ?? 0) > 0 || (c.unreadCount ?? 0) > 0)
+  );
   let progressiveGrade = buildDailyApprovalProgressiveGradeFromSummary(
     scoreSummary,
     status,

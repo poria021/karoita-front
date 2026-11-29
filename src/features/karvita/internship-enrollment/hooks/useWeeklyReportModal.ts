@@ -57,6 +57,15 @@ function dropStaleAttachments(
   return valid;
 }
 
+/**
+ * کلید همگام‌سازی فرم: علاوه بر هویت هفته، زمان ارسال گزارش را هم دارد. لیست هفته‌ها
+ * متن را نمی‌آورد و متن بعد از باز شدن مودال از گفتگو خوانده می‌شود؛ بدون این،
+ * فرم فقط یک‌بار با متن خالی پر می‌شد و متن واقعی گزارش هیچ‌وقت در آن نمی‌نشست.
+ */
+function weekFormKey(week: InternshipWeeklySession): string {
+  return `${week.id}|${week.reportSubmittedAt ?? ''}`;
+}
+
 export function useWeeklyReportModal({
   actor,
   state,
@@ -107,11 +116,11 @@ export function useWeeklyReportModal({
         return;
       }
 
-      if (!force && week.id === editorWeekId) {
+      if (!force && weekFormKey(week) === editorWeekId) {
         return;
       }
 
-      setEditorWeekId(week.id);
+      setEditorWeekId(weekFormKey(week));
 
       if (hasWeeklyReportDraft) {
         setText(draftValue.text);
@@ -135,7 +144,7 @@ export function useWeeklyReportModal({
   // قبلاً resetKey به `open` هم وابسته بود، یعنی حتی reopen همون هفته هم
   // باعث resetForm کامل فرم می‌شد. حالا فقط با تغییر واقعیِ هویت هفته ریست
   // می‌شود، نه هر بار که مودال باز/بسته می‌شود.
-  const resetKey = week?.id ?? null;
+  const resetKey = week ? weekFormKey(week) : null;
   const [lastResetKey, setLastResetKey] = useState<string | null>(null);
   if (resetKey !== lastResetKey) {
     setLastResetKey(resetKey);
