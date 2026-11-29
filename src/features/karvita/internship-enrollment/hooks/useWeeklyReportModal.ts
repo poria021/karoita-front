@@ -63,7 +63,11 @@ function dropStaleAttachments(
  * فرم فقط یک‌بار با متن خالی پر می‌شد و متن واقعی گزارش هیچ‌وقت در آن نمی‌نشست.
  */
 function weekFormKey(week: InternshipWeeklySession): string {
-  return `${week.id}|${week.reportSubmittedAt ?? ''}`;
+  // متن و ضمیمه‌ها هم در کلید هستند: لیست هفته‌ها ممکن است `reportSubmittedAt` را
+  // از قبل داشته باشد ولی متن/فایل بعد از باز شدن مودال از گفتگو برسد؛ بدون این،
+  // کلید عوض نمی‌شد و فرم (مثلاً برای هفتهٔ قفل‌شده) خالی می‌ماند.
+  const fileIds = (week.files ?? []).map((file) => file.id).join(',');
+  return `${week.id}|${week.reportSubmittedAt ?? ''}|${week.text ?? ''}|${fileIds}`;
 }
 
 export function useWeeklyReportModal({
@@ -291,20 +295,28 @@ export function useWeeklyReportModal({
     week,
   ]);
 
+  const weekFiles = week?.files;
+  const shownFiles = useMemo(
+    () => (locked ? cloneFiles(weekFiles) : files),
+    [locked, weekFiles, files]
+  );
+
   return {
     title,
-    text,
+    text: locked ? (week?.text ?? '') : text,
     setText: (nextText: string) => {
       setText(nextText);
       syncDraft(nextText, files);
     },
-    files,
+    files: shownFiles,
     addFiles,
     removeFile,
     locked,
     lockNotice,
     feedback: week?.feedback,
     reportSubmittedAt: week?.reportSubmittedAt ?? null,
+    // هفتهٔ قفل‌شده (نمره‌خورده/تأییدشده/بایگانی) فقط‌خواندنی است: مقدار ثبت‌شدهٔ
+    // سرور مستقیم نمایش داده می‌شود، نه state فرم یا پیش‌نویس محلیِ احتمالاً کهنه.
     busy,
     isSubmitting,
     resetForm,
