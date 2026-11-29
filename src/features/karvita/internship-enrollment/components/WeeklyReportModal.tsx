@@ -39,7 +39,6 @@ import type {
 } from '@/types/internship-enrollment';
 import { faIcons } from '@/utils/iconMap';
 import { formatJalaliDateTimeDisplay } from '@/utils/formatJalaliDate';
-import { toPersianDigits } from '@/utils/persianDigits';
 
 import {
   effectiveWeeklySessionState,
@@ -151,19 +150,27 @@ export function WeeklyReportModal({
     setLastWeek(week);
   }
   const effectiveWeek = week ?? lastWeek;
-  const [conversationLoadedId, setConversationLoadedId] = useState<string | null>(null);
-  const [conversationFailedId, setConversationFailedId] = useState<string | null>(null);
+  // کلید کش شامل status/score هم هست، نه فقط id: وقتی استاد نمرهٔ نهایی را ثبت
+  // می‌کند (هفته قفل/نمره‌دار می‌شود)، این کلید عوض می‌شود و گفتگو دوباره
+  // fetch می‌شود. بدون این، اگر دانشجو همین هفته را قبل از نمره‌دادن یک‌بار در
+  // همین نشست مرورگر باز کرده بود، نتیجهٔ کش‌شدهٔ قدیمی (بدون پیام‌های تازه‌ای
+  // که دور نمره‌دهی توسط معلم/مدیر/استاد ثبت شده‌اند) دوباره نمایش داده می‌شد.
+  const conversationCacheKey = effectiveWeek
+    ? `${effectiveWeek.id}|${effectiveWeek.status}|${effectiveWeek.score ?? ''}`
+    : null;
+  const [conversationLoadedKey, setConversationLoadedKey] = useState<string | null>(null);
+  const [conversationFailedKey, setConversationFailedKey] = useState<string | null>(null);
   // «در حال بارگذاری» از روی state مشتق می‌شود (نه setState داخل effect): تا وقتی
   // گفتگوی این هفته نه لود شده و نه خطا داده، یعنی هنوز باید گرفته شود.
   const conversationLoading =
     open &&
     !!effectiveWeek &&
     !!state.enrollment?.weeksAreReal &&
-    conversationLoadedId !== effectiveWeek.id &&
-    conversationFailedId !== effectiveWeek.id;
+    conversationLoadedKey !== conversationCacheKey &&
+    conversationFailedKey !== conversationCacheKey;
   useEffect(() => {
     const enrollment = state.enrollment;
-    if (!conversationLoading || !effectiveWeek || !enrollment) return;
+    if (!conversationLoading || !effectiveWeek || !enrollment || !conversationCacheKey) return;
     let current = true;
     void import('@/services/internship-enrollment.service')
       .then(({ InternshipEnrollmentService }) =>
@@ -178,7 +185,7 @@ export function WeeklyReportModal({
       )
       .then((detail) => {
         if (!current) return;
-        setConversationLoadedId(effectiveWeek.id);
+        setConversationLoadedKey(conversationCacheKey);
         onWeekUpdated({
           ...effectiveWeek,
           text: detail.text,
@@ -188,12 +195,12 @@ export function WeeklyReportModal({
         });
       })
       .catch(() => {
-        if (current) setConversationFailedId(effectiveWeek.id);
+        if (current) setConversationFailedKey(conversationCacheKey);
       });
     return () => {
       current = false;
     };
-  }, [conversationLoading, effectiveWeek, state.enrollment, state.level, actor, onWeekUpdated]);
+  }, [conversationLoading, effectiveWeek, conversationCacheKey, state.enrollment, state.level, actor, onWeekUpdated]);
 
   const modal = useWeeklyReportModal({
     actor,
@@ -205,7 +212,7 @@ export function WeeklyReportModal({
     onWeekUpdated,
   });
 
-  if (!effectiveWeek || (open && effectiveWeek && state.enrollment?.weeksAreReal && conversationLoadedId !== effectiveWeek.id) || conversationLoading) {
+  if (!effectiveWeek || (open && effectiveWeek && state.enrollment?.weeksAreReal && conversationLoadedKey !== conversationCacheKey) || conversationLoading) {
     if (!open) return null;
 
     // اولین باری که مودال باز می‌شه ولی هفته هنوز از والد نرسیده (مثلاً هنوز
@@ -252,11 +259,6 @@ export function WeeklyReportModal({
           <KvDialogDescription className="sr-only">
             ویرایش یا مشاهده گزارش هفتگی کارورزی
           </KvDialogDescription>
-          {typeof effectiveWeek.weightedScore === 'number' ? (
-            <KvTypography variant="caption" tone="muted" as="p">
-              وزن این هفته: {toPersianDigits(effectiveWeek.weightedScore)}
-            </KvTypography>
-          ) : null}
           {modal.reportSubmittedAt ? (
             <KvTypography variant="caption" tone="muted" as="p">
               تاریخ ارسال گزارش:{' '}
