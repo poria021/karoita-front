@@ -19,6 +19,12 @@ import type {
   InternshipWeeklySession,
 } from '@/types/internship-enrollment';
 
+/**
+ * ورود به صفحهٔ جزوات و برگشت از آن نباید دوباره همهٔ درخواست‌های گزارش‌ها را بزند.
+ * تازه‌سازی صریح (reload / ثبت‌نام / انصراف / دکمهٔ رفرش) همچنان refetch می‌کند.
+ */
+const ENROLLMENT_PAGE_STALE_MS = 5 * 60 * 1000;
+
 function isEnrollmentRole(
   role: string | undefined
 ): role is InternshipEnrollmentRole {
@@ -83,7 +89,7 @@ export function useInternshipEnrollmentPage(level: InternshipEnrollmentLevel) {
       });
     },
     enabled: Boolean(actor) && levelAllowed,
-    staleTime: QUERY_STALE_MS.module,
+    staleTime: ENROLLMENT_PAGE_STALE_MS,
     placeholderData: keepPreviousData,
   });
 
