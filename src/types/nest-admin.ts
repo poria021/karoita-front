@@ -286,6 +286,14 @@ export type NestLesson = {
   capacity?: number;
   days?: number[];
   weeks?: NestLessonWeek[];
+  /** Link to the original-lessons catalog row (null when the lesson was created without one). */
+  originalLesson?: {
+    id?: string;
+    lessonTitle?: string;
+    mainTitle?: string;
+    type?: string;
+    status?: string;
+  } | null;
 };
 
 /** ردیف GET `/admin/semesters_all` — نیم‌سال به‌همراه درس/هفتهٔ تو در تو. */

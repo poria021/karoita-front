@@ -34,6 +34,8 @@ export type DailyApprovalCatalogCourse = {
   id: string;
   title: string;
   courseFilter: Exclude<DailyApprovalCourseFilter, 'all'>;
+  /** Id of the original-lessons catalog row this term lesson was copied from (semesters_all `originalLesson.id`). */
+  originalLessonId?: string;
 };
 
 export type DailyApprovalWeekOption = {

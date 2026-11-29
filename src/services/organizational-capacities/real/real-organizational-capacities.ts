@@ -105,16 +105,20 @@ export async function listRealCapacityTerms(
 export async function listRealCapacityCourses(
   kind: OrganizationalCapacityKind,
   termId: string
-): Promise<Array<{ id: string; title: string }>> {
+): Promise<Array<{ id: string; title: string; originalLessonId?: string }>> {
   const bundles = await listSemesterBundles(kind);
   const bundle =
     bundles.find((row) => row.id === termId) ?? bundles[0] ?? null;
   if (!bundle) return [];
   return (bundle.lessons ?? [])
-    .map((lesson) => ({
-      id: nestEntityId(lesson),
-      title: nestLessonTitle(lesson),
-    }))
+    .map((lesson) => {
+      const originalLessonId = lesson.originalLesson?.id;
+      return {
+        id: nestEntityId(lesson),
+        title: nestLessonTitle(lesson),
+        ...(originalLessonId ? { originalLessonId } : {}),
+      };
+    })
     .filter((course) => course.id);
 }
 

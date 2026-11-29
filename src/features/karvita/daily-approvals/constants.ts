@@ -172,6 +172,10 @@ export function scopeRealCatalogCoursesToModule(
     (course) =>
       ids.has(course.id) ||
       ids.has(course.courseFilter) ||
+      // The backend links each term lesson to its original-lessons row; this is
+      // more reliable than titles, which can be edited or typed inconsistently.
+      (course.originalLessonId !== undefined &&
+        ids.has(course.originalLessonId)) ||
       titles.has(normalizeFilterTitle(course.title))
   );
 }

@@ -94,6 +94,28 @@ describe('daily approvals course options', () => {
     expect(scoped.map((c) => c.id)).toEqual(['crs_new_m_1']);
   });
 
+  it('real mode matches module leaves by the lesson originalLessonId even when titles and ids differ', () => {
+    const scoped = scopeRealCatalogCoursesToModule(
+      [
+        {
+          id: 'les_a',
+          title: 'کارورزی2',
+          courseFilter: 'les_a',
+          originalLessonId: 'course_internship_1',
+        },
+        {
+          id: 'les_b',
+          title: 'بی‌ربط',
+          courseFilter: 'les_b',
+          originalLessonId: 'some_other_original',
+        },
+        { id: 'les_c', title: 'بدون لینک', courseFilter: 'les_c' },
+      ],
+      WITH_SUBS
+    );
+    expect(scoped.map((c) => c.id)).toEqual(['les_a']);
+  });
+
   it('real mode standalone module collapses to a single option and scopes by title', () => {
     const workshopModule: CourseDefinition = {
       ...STANDALONE,
