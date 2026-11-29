@@ -17,6 +17,7 @@ import {
   EXPORT_ACCEPT,
   saveExportResponse,
 } from '@/services/reports/real/save-export-response';
+import { readSchoolFields } from '@/services/reports/real/school-field';
 import type {
   ReportFilterKey,
   ReportFilters,
@@ -516,10 +517,7 @@ export function mapLearnerRow(raw: unknown, index: number): ReportRow | null {
       : null;
   const lessonTitle = lessons ? pickText(lessons.title) : undefined;
   const courses = lessonTitle ? [lessonTitle] : pickCourses(rec);
-  const schoolObj =
-    rec.school && typeof rec.school === 'object'
-      ? (rec.school as Record<string, unknown>)
-      : {};
+  const schoolFields = readSchoolFields(rec.school);
 
   return {
     id,
@@ -548,10 +546,10 @@ export function mapLearnerRow(raw: unknown, index: number): ReportRow | null {
     regionName: pickText(
       rec.educationalDistrict,
       rec.educationalDistrictTitle,
-      pickText(schoolObj.district),
+      schoolFields.regionName,
       rec.region
     ),
-    schoolName: pickText(rec.school, rec.schoolTitle),
+    schoolName: schoolFields.schoolName ?? pickText(rec.schoolTitle),
     profName: pickText(rec.mentor, rec.professor, rec.professorName),
     teacherName: pickText(rec.teacher, rec.teacherName),
   };
@@ -585,8 +583,7 @@ export function mapLearnerAttendanceRow(
   if (!raw || typeof raw !== 'object') return null;
   const rec = raw as Record<string, unknown>;
   const lessons = asRecord(rec.lessons);
-  const schoolIsText = typeof rec.school === 'string';
-  const school = asRecord(rec.school);
+  const schoolFields = readSchoolFields(rec.school);
   const lessonTitle = pickText(lessons.title);
 
   return {
@@ -611,8 +608,8 @@ export function mapLearnerAttendanceRow(
     courseExtraCount: pickNumber(lessons.extraCount) ?? 0,
     facName: pickText(rec.university),
     provName: pickText(rec.province),
-    schoolName: schoolIsText ? pickText(rec.school) : pickText(school.title),
-    regionName: pickText(school.district),
+    schoolName: schoolFields.schoolName,
+    regionName: schoolFields.regionName,
     att: pickNumber(rec.attendancePercent),
   };
 }
@@ -635,8 +632,7 @@ export function mapLearnerGradeRow(
   if (!raw || typeof raw !== 'object') return null;
   const rec = raw as Record<string, unknown>;
   const lessons = asRecord(rec.lessons);
-  const schoolIsText = typeof rec.school === 'string';
-  const school = asRecord(rec.school);
+  const schoolFields = readSchoolFields(rec.school);
   const lessonTitle = pickText(lessons.title);
 
   return {
@@ -661,8 +657,8 @@ export function mapLearnerGradeRow(
     courseExtraCount: pickNumber(lessons.extraCount) ?? 0,
     facName: pickText(rec.university),
     provName: pickText(rec.province),
-    schoolName: schoolIsText ? pickText(rec.school) : pickText(school.title),
-    regionName: pickText(school.district),
+    schoolName: schoolFields.schoolName,
+    regionName: schoolFields.regionName,
     // سلول متنی خالی به نام فراگیر برمی‌گردد؛ پس برای «بدون استاد» خط‌تیره می‌گذاریم.
     profName: pickText(rec.mentor) ?? '—',
     teacherName: pickText(rec.teacher) ?? '—',
