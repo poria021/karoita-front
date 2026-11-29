@@ -184,6 +184,7 @@ export function useInternshipEnrollmentPage(level: InternshipEnrollmentLevel) {
                     text: week.text,
                     files: week.files,
                     reportSubmittedAt: week.reportSubmittedAt,
+                    feedback: week.feedback ?? w.feedback,
                   }
                 : w
             ),
