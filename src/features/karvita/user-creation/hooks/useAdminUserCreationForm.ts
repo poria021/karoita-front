@@ -29,8 +29,21 @@ import {
 } from '../schemas/admin-user-creation.schema';
 import { isStaffAdminRole } from '@/utils/RoleStrategyMap';
 
+const MOBILE_CHECK_FAILED_MESSAGE = 'بررسی تکراری بودن شماره موبایل ناموفق بود.';
+
 function normalizeMobile(value: string): string {
   return persianToEnglishDigits(value).trim();
+}
+
+/**
+ * خطای برنامه‌نویسی (TypeError و مشابه) نباید متن خام انگلیسی را به کاربر
+ * نشان بدهد؛ فقط خطاهای سرویس/API پیام خودشان را نشان می‌دهند.
+ */
+function userFacingErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof TypeError || error instanceof ReferenceError) {
+    return fallback;
+  }
+  return error instanceof Error && error.message ? error.message : fallback;
 }
 
 export function useAdminUserCreationForm() {
@@ -106,9 +119,7 @@ export function useAdminUserCreationForm() {
             if (requestId !== mobileRequestIdRef.current) return;
             updateMobileReviewState(false, false);
             toast.error(
-              error instanceof Error
-                ? error.message
-                : 'بررسی تکراری بودن شماره موبایل ناموفق بود.'
+              userFacingErrorMessage(error, MOBILE_CHECK_FAILED_MESSAGE)
             );
           });
       }, 400);
@@ -217,9 +228,7 @@ export function useAdminUserCreationForm() {
       );
     } catch (error: unknown) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : 'ایجاد حساب کاربری ناموفق بود.'
+        userFacingErrorMessage(error, 'ایجاد حساب کاربری ناموفق بود.')
       );
     }
   });
