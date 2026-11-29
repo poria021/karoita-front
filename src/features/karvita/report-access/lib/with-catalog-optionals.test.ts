@@ -76,4 +76,24 @@ describe('withCatalogOptionalReports', () => {
       enabled: false,
     });
   });
+
+  it('does not offer the faculties list to the regional education admin', () => {
+    const [row] = withCatalogOptionalReports([
+      {
+        roleId: 'regional_edu_admin',
+        reports: [
+          {
+            slug: 'learners',
+            access: 'default',
+            status: 'active',
+            enabled: true,
+          },
+        ],
+      },
+    ]);
+
+    const slugs = row?.reports.map((r) => r.slug) ?? [];
+    expect(slugs).not.toContain('faculties');
+    expect(slugs).toContain('attendance');
+  });
 });
