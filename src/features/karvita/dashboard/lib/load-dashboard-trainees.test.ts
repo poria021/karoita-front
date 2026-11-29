@@ -50,6 +50,7 @@ describe('loadDashboardTrainees', () => {
     expect(listPage.mock.calls[0]![0]).toMatchObject({
       kind: 'internship',
       termId: 'term-now',
+      gradesOnly: true,
     });
     expect(result.trainees).toHaveLength(1);
   });

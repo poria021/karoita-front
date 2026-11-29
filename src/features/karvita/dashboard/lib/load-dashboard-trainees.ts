@@ -67,6 +67,7 @@ async function loadKindTrainees(
       termId,
       offset,
       limit: DAILY_APPROVALS_PAGE_SIZE,
+      gradesOnly: true,
     });
     trainees.push(...result.items);
     if (!result.hasMore || result.items.length === 0) break;

@@ -147,6 +147,12 @@ export type ListDailyApprovalsInput = {
   termId: string;
   offset: number;
   limit: number;
+  /**
+   * فقط نمره: برای هر فراگیر تنها score-summary خوانده می‌شود و گفتگوها (که فقط برای شمارش
+   * پیام‌های نخوانده و «ارسال‌شده» لازم‌اند) خوانده نمی‌شوند؛ پس unreadCount صفر و
+   * hasSubmitted نادرست می‌ماند. میز کار فقط نمره می‌خواهد. mock این گزینه را نادیده می‌گیرد.
+   */
+  gradesOnly?: boolean;
 };
 
 export type ListDailyApprovalsPage = OffsetLimitPage<DailyApprovalTrainee> & {

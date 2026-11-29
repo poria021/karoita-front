@@ -322,8 +322,28 @@ export type DailyApprovalTraineeDerived = Pick<
 async function deriveDailyApprovalTraineeFields(
   enrollmentId: string,
   status: DailyApprovalTraineeStatus,
-  passingScoreThreshold: number
+  passingScoreThreshold: number,
+  options: { gradesOnly?: boolean } = {}
 ): Promise<DailyApprovalTraineeDerived> {
+  if (options.gradesOnly) {
+    // میز کار فقط نمره می‌خواهد: گفتگوها نمی‌آیند، و برای فراگیر حذف‌شده نمره همیشه null است
+    // (ببین buildDailyApprovalProgressiveGradeFromSummary) پس score-summary هم لازم نیست.
+    const summary =
+      status === 'dropped'
+        ? null
+        : await loadRealDailyApprovalScoreSummary(enrollmentId);
+    return {
+      weeks: [],
+      hasSubmitted: false,
+      unreadCount: 0,
+      progressiveGrade: buildDailyApprovalProgressiveGradeFromSummary(
+        summary,
+        status,
+        passingScoreThreshold
+      ),
+    };
+  }
+
   const [conversations, scoreSummary] = await Promise.all([
     loadRealEnrollmentConversations(enrollmentId),
     loadRealDailyApprovalScoreSummary(enrollmentId),
@@ -441,7 +461,9 @@ export async function listRealDailyApprovals(
   // (پچ محلی فقط یک ردیف بعد از mutation، بدون این رفت‌وبرگشتِ کامل صفحه).
   const derivedByTrainee = await Promise.all(
     trainees.map((t) =>
-      deriveDailyApprovalTraineeFields(t.id, t.status, passingScoreThreshold)
+      deriveDailyApprovalTraineeFields(t.id, t.status, passingScoreThreshold, {
+        gradesOnly: input.gradesOnly,
+      })
     )
   );
   trainees = trainees.map((t, index) => ({
