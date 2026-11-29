@@ -244,6 +244,7 @@ function WorkbenchBoardCell({
       );
     case 'ad': {
       const gradesBelowAd = slot.includes?.includes('student_grades_card');
+      const learnersBelowAd = slot.includes?.includes('learner_counts');
       const countsBelowAd = slot.includes?.includes('regional_counts');
       // موبایل: سلول خالی تبلیغ gap اضافه نسازد (باکس داخل خودش هم max-md مخفی است).
       const hideEmptyAdCellOnMobile =
@@ -255,7 +256,9 @@ function WorkbenchBoardCell({
           <div
             className={cn(
               cellClass,
-              'flex min-h-0 flex-col gap-kv-group md:self-stretch md:overflow-hidden'
+              'flex min-h-0 flex-col gap-kv-group md:self-stretch',
+              // با «معلمان/فراگیران» داخل سلول، ارتفاع از ردیف سوم (1fr) می‌آید؛ برش نخورد.
+              !learnersBelowAd && 'md:overflow-hidden'
             )}
             style={cellStyle}
           >
@@ -268,6 +271,9 @@ function WorkbenchBoardCell({
             {gradesBelowAd ? (
               // زیر تبلیغ همیشه کوتاه (compact)، مثل پنل‌های دانشکده/منطقه — با یا بدون باکس آمار.
               <WorkbenchStudentGradesCard role={role} compact />
+            ) : null}
+            {learnersBelowAd ? (
+              <WorkbenchLearnerCountsBox role={role} stacked />
             ) : null}
             {countsBelowAd ? (
               facultyBoxes ? (

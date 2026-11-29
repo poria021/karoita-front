@@ -192,6 +192,11 @@ export type WorkbenchLayoutOptions = {
    * (هندسهٔ یکسان؛ محتوای ویجت‌ها بر اساس نقش در بورد انتخاب می‌شود).
    */
   showRegionalCounts?: boolean;
+  /**
+   * مدیر مدرسه (با تبلیغ و کارت نمرات): «معلمان» و «فراگیران» داخل سلول تبلیغ،
+   * درست زیر کارت نمرهٔ مدرسه می‌آیند (به‌جای ردیف جدا پایین‌تر).
+   */
+  learnerCountsInAdCell?: boolean;
 };
 
 export const WORKBENCH_AD_ROW_STYLE: CSSProperties = {
@@ -533,7 +538,8 @@ function evaluationSlots(
   showCoursePendingReports = false,
   showStudentGradeRanking = false,
   showStudentGradesCard = false,
-  showPendingBesideAnnouncements = false
+  showPendingBesideAnnouncements = false,
+  learnerCountsInAdCell = false
 ): WorkbenchBoxSlot[] {
   // معلم راهنما: «برترین/ضعیف‌ترین» زیر «در انتظار بررسی» (ستون راست) و اطلاعیه‌ها بلندتر
   // (دو ردیف، هم‌قدِ این دو)؛ «تعداد فراگیران» یک ردیف پایین‌تر و تمام‌عرض.
@@ -599,7 +605,7 @@ function evaluationSlots(
     });
   }
   // کارت‌های دانشجو / مهارت‌آموز: وقتی باکس «ترمی / پودمانی» هست جایشان را به آن می‌دهند.
-  if (!showCourseCapacities) {
+  if (!showCourseCapacities && !(gradesBelowAd && learnerCountsInAdCell)) {
     slots.push({
       id: 'learner_counts',
       placement: learnerCountsPlacement,
@@ -706,7 +712,13 @@ function evaluationSlots(
         // با کارت نمرات زیر تبلیغ، ستون ردیف‌های ۱–۳ را می‌گیرد.
         rowSpan: gradesBelowAd ? 3 : 2,
       },
-      ...(gradesBelowAd ? { includes: ['student_grades_card'] as const } : {}),
+      ...(gradesBelowAd
+        ? {
+            includes: (learnerCountsInAdCell
+              ? ['student_grades_card', 'learner_counts']
+              : ['student_grades_card']) as readonly WorkbenchBoxId[],
+          }
+        : {}),
     });
   }
   return slots;
@@ -733,7 +745,8 @@ export function workbenchLayoutForRole(
         options.showCoursePendingReports === true,
         options.showStudentGradeRanking === true,
         options.showStudentGradesCard === true,
-        options.showPendingBesideAnnouncements === true
+        options.showPendingBesideAnnouncements === true,
+        options.learnerCountsInAdCell === true
       );
     default:
       // سازمان مرکزی دقیقاً همان لی‌اوت دانشگاه استانی را دارد (خوش‌آمد، اطلاعیه‌ها، تبلیغ).

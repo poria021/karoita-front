@@ -23,6 +23,9 @@ export function workbenchLayoutOptionsForRole(
     showStudentGradesCard: kind === 'evaluation',
     showPendingBesideAnnouncements:
       role === 'mentor_teacher' || role === 'school_principal',
+    // مدیر مدرسه / معلم راهنما: کارت‌های تعداد زیر کارت نمره در ستون تبلیغ.
+    learnerCountsInAdCell:
+      role === 'school_principal' || role === 'mentor_teacher',
     // «معلمان» برای مدیر مدرسه داخل خودِ باکس «تعداد فراگیران» است؛ باکس جدا روی
     // «ضعیف‌ترین و قوی‌ترین معلمان» می‌افتاد.
     showRegionalCounts:

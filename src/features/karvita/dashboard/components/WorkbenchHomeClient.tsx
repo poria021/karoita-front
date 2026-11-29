@@ -50,7 +50,9 @@ export function WorkbenchHomeClient() {
           showAd,
           activeUser.role === 'regional_edu_admin' ||
             activeUser.role === 'faculty_role' ||
-            activeUser.role === 'provincial_university'
+            activeUser.role === 'provincial_university' ||
+            activeUser.role === 'school_principal' ||
+            activeUser.role === 'mentor_teacher'
         ),
         learnerWorkbench ? WORKBENCH_LEARNER_MOBILE_CLASS : '',
       ]
