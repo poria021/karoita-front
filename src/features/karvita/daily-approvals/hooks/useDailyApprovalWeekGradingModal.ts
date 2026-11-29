@@ -155,7 +155,14 @@ export function useDailyApprovalWeekGradingModal({
   // طبق الگوی رسمی React این کار مستقیم حین رندر انجام می‌شه، نه با
   // useEffect (که یک رندر اضافه/cascading render ایجاد می‌کرد):
   // https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
-  const weekIdentity = trainee && week ? `${trainee.id}:${week.weekNumber}` : null;
+  // جزئیات هفته (بازخوردها/نمره) بعد از باز شدن مودال با `loadWeekDetail` می‌رسد و
+  // شناسهٔ هفته عوض نمی‌شود؛ بدون امضای محتوا، state فرم با مقادیر خالیِ لیست
+  // می‌ماند و مقادیر ثبت‌شده هیچ‌وقت داخل فیلدها نمی‌نشستند.
+  const weekContentSignature = week
+    ? JSON.stringify([week.score, week.status, week.schoolVisited, week.feedback])
+    : '';
+  const weekIdentity =
+    trainee && week ? `${trainee.id}:${week.weekNumber}:${weekContentSignature}` : null;
   const [prevWeekIdentity, setPrevWeekIdentity] = useState(weekIdentity);
   if (weekIdentity !== prevWeekIdentity) {
     setPrevWeekIdentity(weekIdentity);

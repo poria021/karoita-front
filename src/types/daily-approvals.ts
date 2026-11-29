@@ -62,7 +62,7 @@ export type DailyApprovalWeek = {
   weekNumber: number;
   status: DailyApprovalWeekState;
   score: number | null;
-  /** نمرهٔ وزن‌دار این هفته از Nest (`weightedScore`) — برای نمایش «وزن این هفته» در هدر مودال. */
+  /** نمرهٔ وزن‌دار این هفته از Nest (`weightedScore`) — فقط داده؛ وزن هفته در هیچ مودالی نمایش داده نمی‌شود. */
   weightedScore?: number | null;
   text: string;
   files: DailyApprovalAttachment[];
@@ -147,6 +147,12 @@ export type ListDailyApprovalsInput = {
   termId: string;
   offset: number;
   limit: number;
+  /**
+   * فقط نمره: برای هر فراگیر تنها score-summary خوانده می‌شود و گفتگوها (که فقط برای شمارش
+   * پیام‌های نخوانده و «ارسال‌شده» لازم‌اند) خوانده نمی‌شوند؛ پس unreadCount صفر و
+   * hasSubmitted نادرست می‌ماند. میز کار فقط نمره می‌خواهد. mock این گزینه را نادیده می‌گیرد.
+   */
+  gradesOnly?: boolean;
 };
 
 export type ListDailyApprovalsPage = OffsetLimitPage<DailyApprovalTrainee> & {

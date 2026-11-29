@@ -21,3 +21,9 @@ export const REPORT_COMPARE_PRINT_OPTIONS: readonly {
     description: 'هر دو در یک پرینت؛ اول جدول، بعد نمودار',
   },
 ];
+
+/**
+ * دکمهٔ «پرینت» در گزارش‌های مقایسه‌ای فعلاً برای همه مخفی است. منطق چاپ (گزینه‌ها، شیت چاپ)
+ * دست‌نخورده مانده؛ برای برگرداندن دکمه این مقدار را true کن.
+ */
+export const REPORT_COMPARE_PRINT_ENABLED = false;

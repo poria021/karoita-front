@@ -161,6 +161,31 @@ describe('listRealDailyApprovals', () => {
     expect(page.items.find((t) => t.id === 'e2')?.unreadCount).toBe(0);
   });
 
+  it('gradesOnly reads only the score-summary: no conversations, and nothing for dropped trainees', async () => {
+    vi.mocked(studentEnrollmentsApi.listMentorStudents).mockResolvedValue({
+      data: [
+        { id: 'e1', studentId: 's1', status: 'active' },
+        { id: 'e2', studentId: 's2', status: 'dropped' },
+      ],
+      hasNextPage: false,
+    });
+    vi.mocked(studentEnrollmentsApi.getScoreSummary).mockResolvedValue({
+      totalScore: 170,
+      scoredWeeks: 2,
+      totalWeeks: 2,
+      maximumScore: 200,
+      weightedScore: 17,
+    });
+
+    const page = await listRealDailyApprovals({ ...baseInput, gradesOnly: true });
+
+    expect(conversationsApi.listByEnrollment).not.toHaveBeenCalled();
+    expect(studentEnrollmentsApi.getScoreSummary).toHaveBeenCalledTimes(1);
+    expect(studentEnrollmentsApi.getScoreSummary).toHaveBeenCalledWith('e1');
+    expect(page.items.find((t) => t.id === 'e1')?.progressiveGrade.final20).toBe(17);
+    expect(page.items.find((t) => t.id === 'e2')?.progressiveGrade.final20).toBeNull();
+  });
+
   it('does not request weeks for any trainee while loading the list', async () => {
     vi.mocked(studentEnrollmentsApi.listMentorStudents).mockResolvedValue({
       data: [

@@ -23,6 +23,11 @@ type DailyApprovalSupervisorGradingFieldsProps = {
   scoreInput: string;
   schoolVisited: boolean;
   canWatchOthers: boolean;
+  /**
+   * استاد نمرهٔ نهایی را ثبت کرده: مقادیر ثبت‌شده نمایش داده می‌شوند ولی همهٔ
+   * کنترل‌ها غیرفعال‌اند (تیک «نمایش فایل‌ها» جدا در مودال می‌ماند).
+   */
+  locked?: boolean;
   /** حد نصاب قبولی سیستم از تنظیمات ترم (۰–۱۰۰). */
   passingScoreThreshold?: number;
   onAdvisorFeedbackChange: (value: string) => void;
@@ -38,6 +43,7 @@ export function DailyApprovalSupervisorGradingFields({
   scoreInput,
   schoolVisited,
   canWatchOthers,
+  locked = false,
   passingScoreThreshold = DAILY_APPROVAL_PASSING_SCORE,
   onAdvisorFeedbackChange,
   onScoreInputChange,
@@ -64,7 +70,10 @@ export function DailyApprovalSupervisorGradingFields({
         : 'border-kv-border bg-kv-surface-muted';
 
   return (
-    <div className="space-y-kv-group border-t border-kv-border pt-kv-group">
+    <fieldset
+      disabled={locked}
+      className="min-w-0 space-y-kv-group border-0 border-t border-kv-border p-0 pt-kv-group"
+    >
       <KvTypography variant="subtitle" as="h4">
         ۲. ارزیابی ثبت شده توسط ارکان مدرسه:
       </KvTypography>
@@ -139,7 +148,9 @@ export function DailyApprovalSupervisorGradingFields({
             className="text-kv-brand"
           />
           <KvTypography variant="subtitle" as="h4">
-            ۳. ثبت بازخورد و یادداشت استاد (اختیاری):
+            {locked
+              ? '۳. بازخورد و یادداشت استاد:'
+              : '۳. ثبت بازخورد و یادداشت استاد (اختیاری):'}
           </KvTypography>
         </div>
         <KvTextArea
@@ -150,11 +161,13 @@ export function DailyApprovalSupervisorGradingFields({
           placeholder="بازخورد آموزشی خود را در این بخش بنویسید..."
           onChange={(event) => onAdvisorFeedbackChange(event.target.value)}
         />
-        <KvTypography variant="caption" tone="muted" as="p">
-          این بازخورد فقط وقتی ذخیره می‌شود که نمره را خالی بگذارید (یعنی رد
-          گزارش و نیازمند اصلاح)؛ اگر نمره وارد کنید، فقط همان نمره ثبت
-          می‌شود.
-        </KvTypography>
+        {locked ? null : (
+          <KvTypography variant="caption" tone="muted" as="p">
+            این بازخورد فقط وقتی ذخیره می‌شود که نمره را خالی بگذارید (یعنی رد
+            گزارش و نیازمند اصلاح)؛ اگر نمره وارد کنید، فقط همان نمره ثبت
+            می‌شود.
+          </KvTypography>
+        )}
       </div>
 
       <div
@@ -172,8 +185,8 @@ export function DailyApprovalSupervisorGradingFields({
                   : 'default'
             }
           >
-            ثبت نمره نهایی گزارش ({toPersianDigits(0)} تا{' '}
-            {toPersianDigits(100)})
+            {locked ? 'نمره نهایی ثبت‌شده' : 'ثبت نمره نهایی گزارش'} (
+            {toPersianDigits(0)} تا {toPersianDigits(100)})
           </KvTypography>
           <KvTypography variant="caption" tone="muted" as="p">
             حد نصاب قبولی: {toPersianDigits(threshold)}
@@ -202,7 +215,8 @@ export function DailyApprovalSupervisorGradingFields({
         <label className="flex cursor-pointer items-start gap-kv-pair rounded-kv-control border border-kv-border bg-kv-surface-muted p-kv-group">
           <input
             type="checkbox"
-            className="mt-0.5 size-4 shrink-0 accent-kv-brand"
+            className="mt-0.5 size-4 shrink-0 accent-kv-brand disabled:cursor-not-allowed disabled:opacity-60"
+            disabled={locked}
             checked={schoolVisited}
             onChange={(event) => onSchoolVisitedChange(event.target.checked)}
           />
@@ -217,6 +231,7 @@ export function DailyApprovalSupervisorGradingFields({
           </span>
         </label>
 
+        {locked ? null : (
         <label className="flex cursor-pointer items-start gap-kv-pair rounded-kv-control border border-kv-border bg-kv-surface-muted p-kv-group">
           <input
             type="checkbox"
@@ -234,7 +249,8 @@ export function DailyApprovalSupervisorGradingFields({
             </KvTypography>
           </span>
         </label>
+        )}
       </div>
-    </div>
+    </fieldset>
   );
 }

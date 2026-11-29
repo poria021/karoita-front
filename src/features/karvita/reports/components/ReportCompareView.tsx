@@ -36,6 +36,7 @@ import {
 } from '@/features/karvita/reports/components/report-compare-metric-tabs';
 import type { AdminReportPageModel } from '@/features/karvita/reports/hooks/useAdminReportPage';
 import {
+  REPORT_COMPARE_PRINT_ENABLED,
   REPORT_COMPARE_PRINT_OPTIONS,
   type ReportComparePrintScope,
 } from '@/features/karvita/reports/lib/report-compare-print';
@@ -396,37 +397,39 @@ export function ReportCompareView({ page }: ReportCompareViewProps) {
                 </>
               )}
 
-              <KvDropdownMenu>
-                <KvDropdownMenuTrigger asChild>
-                  <KvButton
-                    type="button"
-                    color="neutral"
-                    appearance="secondary"
-                    size="sm"
-                    className="w-full shrink-0 md:w-auto md:self-center"
-                    aria-label="پرینت گزارش مقایسه"
-                    icon={<FaIcon icon={faIcons.print} size="sm" />}
-                  >
-                    پرینت
-                  </KvButton>
-                </KvDropdownMenuTrigger>
-                <KvDropdownMenuContent align="end" className="min-w-56">
-                  <KvDropdownMenuLabel>چه چیزی چاپ شود؟</KvDropdownMenuLabel>
-                  <KvDropdownMenuSeparator />
-                  {REPORT_COMPARE_PRINT_OPTIONS.map((option) => (
-                    <KvDropdownMenuItem
-                      key={option.id}
-                      onSelect={() => runPrint(option.id)}
-                      className="flex flex-col items-stretch gap-0.5"
+              {REPORT_COMPARE_PRINT_ENABLED && (
+                <KvDropdownMenu>
+                  <KvDropdownMenuTrigger asChild>
+                    <KvButton
+                      type="button"
+                      color="neutral"
+                      appearance="secondary"
+                      size="sm"
+                      className="w-full shrink-0 md:w-auto md:self-center"
+                      aria-label="پرینت گزارش مقایسه"
+                      icon={<FaIcon icon={faIcons.print} size="sm" />}
                     >
-                      <span>{option.label}</span>
-                      <span className="text-[0.65rem] font-medium text-kv-text-muted">
-                        {option.description}
-                      </span>
-                    </KvDropdownMenuItem>
-                  ))}
-                </KvDropdownMenuContent>
-              </KvDropdownMenu>
+                      پرینت
+                    </KvButton>
+                  </KvDropdownMenuTrigger>
+                  <KvDropdownMenuContent align="end" className="min-w-56">
+                    <KvDropdownMenuLabel>چه چیزی چاپ شود؟</KvDropdownMenuLabel>
+                    <KvDropdownMenuSeparator />
+                    {REPORT_COMPARE_PRINT_OPTIONS.map((option) => (
+                      <KvDropdownMenuItem
+                        key={option.id}
+                        onSelect={() => runPrint(option.id)}
+                        className="flex flex-col items-stretch gap-0.5"
+                      >
+                        <span>{option.label}</span>
+                        <span className="text-[0.65rem] font-medium text-kv-text-muted">
+                          {option.description}
+                        </span>
+                      </KvDropdownMenuItem>
+                    ))}
+                  </KvDropdownMenuContent>
+                </KvDropdownMenu>
+              )}
             </div>
 
             {/* نمایش صفحه — از پرینت حذف می‌شود؛ شیت چاپ جداگانه پایین است. */}

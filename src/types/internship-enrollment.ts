@@ -127,7 +127,7 @@ export type InternshipWeeklySession = {
   /** هفته در سرفصل بایگانی شده (`weekId.status === false`). */
   isArchived?: boolean;
   score: number | null;
-  /** نمرهٔ وزن‌دار این هفته از Nest (`weightedScore`) — برای نمایش «وزن این هفته» در هدر مودال. */
+  /** نمرهٔ وزن‌دار این هفته از Nest (`weightedScore`) — فقط داده؛ وزن هفته در هیچ مودالی نمایش داده نمی‌شود. */
   weightedScore?: number | null;
   isExtended?: boolean;
   text?: string;
