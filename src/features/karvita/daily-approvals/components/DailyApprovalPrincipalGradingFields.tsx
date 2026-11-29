@@ -174,22 +174,9 @@ export function DailyApprovalPrincipalGradingFields({
   locked = false,
   reportAccessDenied = false,
 }: DailyApprovalPrincipalGradingFieldsProps) {
-  return (
-    <div className="space-y-kv-group rounded-kv-panel border-2 border-kv-brand/25 bg-kv-brand-soft/40 p-kv-section shadow-kv-soft">
-      <div className="flex items-center gap-kv-pair border-b border-kv-brand/20 pb-kv-pair">
-        <KvTypography variant="subtitle" as="h4" tone="brand">
-          {reportAccessDenied
-            ? 'تأیید حضور و بازدید'
-            : 'ارزیابی توصیفی مدیریت مدرسه'}
-        </KvTypography>
-      </div>
-      {locked ? (
-        <KvTypography variant="caption" tone="muted" as="p">
-          ارزیابی شما برای این هفته نهایی شده است؛ فقط تأیید بازدید استاد
-          هنوز قابل ثبت است.
-        </KvTypography>
-      ) : null}
-
+  // چک‌باکس‌های حضور عمداً بیرون پنل آبیِ ارزیابی و زیر آن می‌آیند، نه داخلش.
+  const presenceBoxes = (
+    <div className="space-y-kv-pair">
       <PresenceCheckbox
         title="کارورز در این هفته در مدرسه حضور داشته است."
         days={attendanceDays}
@@ -211,53 +198,74 @@ export function DailyApprovalPrincipalGradingFields({
         selected={supervisorVisitDates}
         onChange={onSupervisorVisitDatesChange}
       />
-
-      {reportAccessDenied ? null : (
-      <fieldset disabled={locked} className="min-w-0 space-y-kv-group border-0 p-0">
-      <div className="space-y-kv-pair">
-        <div className="flex items-center justify-between gap-kv-pair">
-          <KvTypography variant="label" as="span">
-            سطح شایستگی کارورز (الزامی):
-          </KvTypography>
-          {principalRating === null && !locked ? (
-            <Badge variant="danger">تکمیل این بخش اجباری است</Badge>
-          ) : null}
-        </div>
-        <KvSelectField
-          label={false}
-          placeholder="انتخاب کنید"
-          value={principalRating ?? ''}
-          displayValue={principalRating ? competencyRatingLabel(principalRating) : ''}
-          contentClassName="z-[150]"
-          onValueChange={(value) => {
-            if (
-              value === '1' ||
-              value === '2' ||
-              value === '3' ||
-              value === '4' ||
-              value === '5'
-            ) {
-              onPrincipalRatingChange(value);
-            }
-          }}
-        >
-          {DAILY_APPROVAL_COMPETENCY_OPTIONS.map((option) => (
-            <KvSelectItem key={option.value} value={option.value}>
-              {option.label}
-            </KvSelectItem>
-          ))}
-        </KvSelectField>
-      </div>
-      <KvTextArea
-        label="توضیحات و بازخورد کتبی مدیریت مدرسه (اختیاری):"
-        value={principalFeedback}
-        rows={3}
-        maxLength={1200}
-        placeholder="توضیحات اختیاری خود را بنویسید..."
-        onChange={(event) => onPrincipalFeedbackChange(event.target.value)}
-      />
-      </fieldset>
-      )}
     </div>
+  );
+
+  // بدون دسترسی به گزارش، ارزیابی توصیفی/امتیاز وجود ندارد؛ فقط چک‌باکس‌ها.
+  if (reportAccessDenied) return presenceBoxes;
+
+  return (
+    <>
+      <div className="space-y-kv-group rounded-kv-panel border-2 border-kv-brand/25 bg-kv-brand-soft/40 p-kv-section shadow-kv-soft">
+        <div className="flex items-center gap-kv-pair border-b border-kv-brand/20 pb-kv-pair">
+          <KvTypography variant="subtitle" as="h4" tone="brand">
+            ارزیابی توصیفی مدیریت مدرسه
+          </KvTypography>
+        </div>
+        {locked ? (
+          <KvTypography variant="caption" tone="muted" as="p">
+            ارزیابی شما برای این هفته نهایی شده است؛ فقط تأیید بازدید استاد
+            هنوز قابل ثبت است.
+          </KvTypography>
+        ) : null}
+
+        <fieldset disabled={locked} className="min-w-0 space-y-kv-group border-0 p-0">
+          <div className="space-y-kv-pair">
+            <div className="flex items-center justify-between gap-kv-pair">
+              <KvTypography variant="label" as="span">
+                سطح شایستگی کارورز (الزامی):
+              </KvTypography>
+              {principalRating === null && !locked ? (
+                <Badge variant="danger">تکمیل این بخش اجباری است</Badge>
+              ) : null}
+            </div>
+            <KvSelectField
+              label={false}
+              placeholder="انتخاب کنید"
+              value={principalRating ?? ''}
+              displayValue={principalRating ? competencyRatingLabel(principalRating) : ''}
+              contentClassName="z-[150]"
+              onValueChange={(value) => {
+                if (
+                  value === '1' ||
+                  value === '2' ||
+                  value === '3' ||
+                  value === '4' ||
+                  value === '5'
+                ) {
+                  onPrincipalRatingChange(value);
+                }
+              }}
+            >
+              {DAILY_APPROVAL_COMPETENCY_OPTIONS.map((option) => (
+                <KvSelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </KvSelectItem>
+              ))}
+            </KvSelectField>
+          </div>
+          <KvTextArea
+            label="توضیحات و بازخورد کتبی مدیریت مدرسه (اختیاری):"
+            value={principalFeedback}
+            rows={3}
+            maxLength={1200}
+            placeholder="توضیحات اختیاری خود را بنویسید..."
+            onChange={(event) => onPrincipalFeedbackChange(event.target.value)}
+          />
+        </fieldset>
+      </div>
+
+      {presenceBoxes}
+    </>
   );
 }
