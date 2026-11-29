@@ -17,6 +17,8 @@ type DailyApprovalMentorGradingFieldsProps = {
   mentorFeedback: string;
   onMentorRatingChange: (value: DailyApprovalCompetencyRating) => void;
   onMentorFeedbackChange: (value: string) => void;
+  /** ارزیابی قبلاً ثبت/قفل شده: مقادیر نمایش داده می‌شوند ولی غیرقابل‌ویرایش‌اند. */
+  locked?: boolean;
 };
 
 export function DailyApprovalMentorGradingFields({
@@ -24,21 +26,32 @@ export function DailyApprovalMentorGradingFields({
   mentorFeedback,
   onMentorRatingChange,
   onMentorFeedbackChange,
+  locked = false,
 }: DailyApprovalMentorGradingFieldsProps) {
   return (
-    <div className="space-y-kv-group rounded-kv-panel border-2 border-kv-brand/25 bg-kv-brand-soft/40 p-kv-section shadow-kv-soft">
+    <fieldset
+      disabled={locked}
+      className="min-w-0 space-y-kv-group rounded-kv-panel border-2 border-kv-brand/25 bg-kv-brand-soft/40 p-kv-section shadow-kv-soft"
+    >
       <div className="flex items-center gap-kv-pair border-b border-kv-brand/20 pb-kv-pair">
         <KvTypography variant="subtitle" as="h4" tone="brand">
-          ثبت بازخورد و ارزیابی شایستگی عملکرد (مربی)
+          {locked
+            ? 'ارزیابی شایستگی و بازخورد ثبت‌شده (مربی)'
+            : 'ثبت بازخورد و ارزیابی شایستگی عملکرد (مربی)'}
         </KvTypography>
       </div>
+      {locked ? (
+        <KvTypography variant="caption" tone="muted" as="p">
+          ارزیابی این هفته نهایی شده و قابل ویرایش نیست.
+        </KvTypography>
+      ) : null}
 
       <div className="space-y-kv-pair">
         <div className="flex items-center justify-between gap-kv-pair">
           <KvTypography variant="label" as="span">
             سطح شایستگی کارورز (الزامی):
           </KvTypography>
-          {mentorRating === null ? (
+          {mentorRating === null && !locked ? (
             <Badge variant="danger">تکمیل این بخش اجباری است</Badge>
           ) : null}
         </div>
@@ -70,7 +83,7 @@ export function DailyApprovalMentorGradingFields({
 
       <div className="space-y-kv-pair">
         <KvTypography variant="label" as="span">
-          شرح بازخورد متنی (اختیاری):
+          {locked ? 'شرح بازخورد متنی:' : 'شرح بازخورد متنی (اختیاری):'}
         </KvTypography>
         <KvTextArea
           label={false}
@@ -81,6 +94,6 @@ export function DailyApprovalMentorGradingFields({
           onChange={(event) => onMentorFeedbackChange(event.target.value)}
         />
       </div>
-    </div>
+    </fieldset>
   );
 }

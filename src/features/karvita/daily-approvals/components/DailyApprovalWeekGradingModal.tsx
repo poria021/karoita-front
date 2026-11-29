@@ -31,10 +31,7 @@ import { useDailyApprovalWeekGradingModal } from '../hooks/useDailyApprovalWeekG
 import { DailyApprovalCanWatchOthersToggle } from './DailyApprovalCanWatchOthersToggle';
 import { DailyApprovalMentorGradingFields } from './DailyApprovalMentorGradingFields';
 import { DailyApprovalPresenceStatus } from './DailyApprovalPresenceStatus';
-import {
-  DailyApprovalPrincipalGradingFields,
-  DailyApprovalPrincipalVisitFields,
-} from './DailyApprovalPrincipalGradingFields';
+import { DailyApprovalPrincipalGradingFields } from './DailyApprovalPrincipalGradingFields';
 import { DailyApprovalSupervisorGradingFields } from './DailyApprovalSupervisorGradingFields';
 import { DailyApprovalWeekReportReadonly } from './DailyApprovalWeekReportReadonly';
 
@@ -196,6 +193,13 @@ export function DailyApprovalWeekGradingModal({
     (role === 'supervisor_professor' && modal.supervisorLocked) ||
     (role === 'mentor_teacher' && modal.mentorAlreadySubmitted);
 
+  // وقتی ارزیابی هر نقش قفل می‌شود، فرمش دیگر مخفی نمی‌شود؛ مقدارِ ثبت‌شده
+  // (مستقیم از هفتهٔ بارگذاری‌شده، نه state فرم/پیش‌نویس) غیرفعال نمایش داده می‌شود.
+  const supervisorLocked = role === 'supervisor_professor' && modal.supervisorLocked;
+  const mentorLocked = role === 'mentor_teacher' && modal.mentorAlreadySubmitted;
+  const principalLocked = role === 'school_principal' && modal.principalAlreadySubmitted;
+  const lockedFeedback = effectiveWeek.feedback;
+
   const saveDisabled =
     modal.disabled ||
     (role === 'mentor_teacher' && modal.mentorRatingMissing) ||
@@ -242,11 +246,6 @@ export function DailyApprovalWeekGradingModal({
             <div className="min-w-0 space-y-1">
               <KvDialogTitle>{modal.title}</KvDialogTitle>
               <KvDialogDescription>{modal.subtitle}</KvDialogDescription>
-              {typeof effectiveWeek.weightedScore === 'number' ? (
-                <KvTypography variant="caption" tone="muted" as="p">
-                  وزن این هفته: {effectiveWeek.weightedScore}
-                </KvTypography>
-              ) : null}
             </div>
             {effectiveWeek.schoolVisited || effectiveWeek.mentorPresent ? (
               <span
@@ -282,7 +281,7 @@ export function DailyApprovalWeekGradingModal({
                   آن را (چون فیلد قابل‌ویرایش خودِ استاد است) دوباره نشان نمی‌دهد.
                   بازخورد معلم/مدیر فقط برای بازبین‌های غیرِ استاد اینجا می‌آید — برای استاد
                   همین دو مورد با امتیاز و تاریخ در DailyApprovalSupervisorGradingFields هست. */}
-              {effectiveWeek.feedback.advisor ? (
+              {!supervisorLocked && effectiveWeek.feedback.advisor ? (
                 <FeedbackHistoryBlock
                   title="بازخورد استاد راهنما:"
                   icon={faIcons.userTie}
@@ -290,7 +289,7 @@ export function DailyApprovalWeekGradingModal({
                   at={effectiveWeek.feedback.advisorAt}
                 />
               ) : null}
-              {role !== 'supervisor_professor' && effectiveWeek.feedback.mentor ? (
+              {role !== 'supervisor_professor' && !mentorLocked && effectiveWeek.feedback.mentor ? (
                 <FeedbackHistoryBlock
                   title="بازخورد معلم راهنما:"
                   icon={faIcons.chalkboardUser}
@@ -299,7 +298,7 @@ export function DailyApprovalWeekGradingModal({
                   at={effectiveWeek.feedback.mentorAt}
                 />
               ) : null}
-              {role !== 'supervisor_professor' && effectiveWeek.feedback.principal ? (
+              {role !== 'supervisor_professor' && !principalLocked && effectiveWeek.feedback.principal ? (
                 <FeedbackHistoryBlock
                   title="بازخورد مدیر مدرسه:"
                   icon={faIcons.school}
@@ -309,60 +308,81 @@ export function DailyApprovalWeekGradingModal({
                 />
               ) : null}
 
-              {role === 'supervisor_professor' && modal.supervisorLocked ? (
-                <DailyApprovalCanWatchOthersToggle
-                  title="نمایش فایل‌های پیوست به معلم راهنما و مدیر مدرسه"
-                  description="متن گزارش برای هر سه نفر قابل مشاهده است؛ فایل‌های پیوست تا وقتی این گزینه فعال نباشد فقط برای شما باز می‌شود. تغییر فوراً ذخیره می‌شود."
-                  checked={effectiveWeek.canWatchOthers === true}
-                  onChange={onCanWatchOthersChange}
-                />
+              {role === 'supervisor_professor' ? (
+                <>
+                  <DailyApprovalSupervisorGradingFields
+                    week={effectiveWeek}
+                    schoolName={effectiveTrainee.schoolName}
+                    locked={supervisorLocked}
+                    advisorFeedback={
+                      supervisorLocked ? (lockedFeedback.advisor ?? '') : modal.advisorFeedback
+                    }
+                    scoreInput={
+                      supervisorLocked
+                        ? effectiveWeek.score === null || effectiveWeek.score === undefined
+                          ? ''
+                          : String(effectiveWeek.score)
+                        : modal.scoreInput
+                    }
+                    schoolVisited={
+                      supervisorLocked
+                        ? effectiveWeek.schoolVisited === true ||
+                          effectiveWeek.mentorPresent === true
+                        : modal.schoolVisited
+                    }
+                    canWatchOthers={effectiveWeek.canWatchOthers === true}
+                    onSchoolVisitedChange={modal.setSchoolVisited}
+                    onCanWatchOthersChange={onCanWatchOthersChange}
+                    passingScoreThreshold={passingScoreThreshold}
+                    onAdvisorFeedbackChange={modal.setAdvisorFeedback}
+                    onScoreInputChange={modal.handleScoreInputChange}
+                  />
+                  {supervisorLocked ? (
+                    <DailyApprovalCanWatchOthersToggle
+                      title="نمایش فایل‌های پیوست به معلم راهنما و مدیر مدرسه"
+                      description="متن گزارش برای هر سه نفر قابل مشاهده است؛ فایل‌های پیوست تا وقتی این گزینه فعال نباشد فقط برای شما باز می‌شود. تغییر فوراً ذخیره می‌شود."
+                      checked={effectiveWeek.canWatchOthers === true}
+                      onChange={onCanWatchOthersChange}
+                    />
+                  ) : null}
+                </>
               ) : null}
 
-              {role === 'supervisor_professor' && !modal.supervisorLocked ? (
-                <DailyApprovalSupervisorGradingFields
-                  week={effectiveWeek}
-                  schoolName={effectiveTrainee.schoolName}
-                  advisorFeedback={modal.advisorFeedback}
-                  scoreInput={modal.scoreInput}
-                  schoolVisited={modal.schoolVisited}
-                  canWatchOthers={effectiveWeek.canWatchOthers === true}
-                  onSchoolVisitedChange={modal.setSchoolVisited}
-                  onCanWatchOthersChange={onCanWatchOthersChange}
-                  passingScoreThreshold={passingScoreThreshold}
-                  onAdvisorFeedbackChange={modal.setAdvisorFeedback}
-                  onScoreInputChange={modal.handleScoreInputChange}
-                />
-              ) : null}
-
-              {role === 'mentor_teacher' && !modal.mentorAlreadySubmitted ? (
+              {role === 'mentor_teacher' ? (
                 <DailyApprovalMentorGradingFields
-                  mentorRating={modal.mentorRating}
-                  mentorFeedback={modal.mentorFeedback}
+                  locked={mentorLocked}
+                  mentorRating={
+                    mentorLocked
+                      ? ((lockedFeedback.mentorRating ?? null) as DailyApprovalCompetencyRating | null)
+                      : modal.mentorRating
+                  }
+                  mentorFeedback={
+                    mentorLocked ? (lockedFeedback.mentor ?? '') : modal.mentorFeedback
+                  }
                   onMentorRatingChange={modal.setMentorRating}
                   onMentorFeedbackChange={modal.setMentorFeedback}
                 />
               ) : null}
 
-              {principalVisitsOnly ? (
-                <DailyApprovalPrincipalVisitFields
-                  attendanceDays={modal.attendanceDays}
-                  supervisorVisitDates={modal.principalSupervisorVisits}
-                  onSupervisorVisitDatesChange={modal.setPrincipalSupervisorVisits}
-                  mentorDeclaredPresence={
-                    effectiveWeek.mentorPresent === true ||
-                    effectiveWeek.schoolVisited === true
-                  }
-                />
-              ) : null}
-
-              {role === 'school_principal' && !modal.principalAlreadySubmitted ? (
+              {role === 'school_principal' ? (
                 <DailyApprovalPrincipalGradingFields
-                  principalRating={modal.principalRating}
-                  principalFeedback={modal.principalFeedback}
+                  locked={principalLocked}
+                  principalRating={
+                    principalLocked
+                      ? ((lockedFeedback.principalRating ?? null) as DailyApprovalCompetencyRating | null)
+                      : modal.principalRating
+                  }
+                  principalFeedback={
+                    principalLocked ? (lockedFeedback.principal ?? '') : modal.principalFeedback
+                  }
                   onPrincipalRatingChange={modal.setPrincipalRating}
                   onPrincipalFeedbackChange={modal.setPrincipalFeedback}
                   attendanceDays={modal.attendanceDays}
-                  attendanceDates={modal.principalAttendance}
+                  attendanceDates={
+                    principalLocked
+                      ? (lockedFeedback.principalAttendance ?? [])
+                      : modal.principalAttendance
+                  }
                   onAttendanceDatesChange={modal.setPrincipalAttendance}
                   supervisorVisitDates={modal.principalSupervisorVisits}
                   onSupervisorVisitDatesChange={modal.setPrincipalSupervisorVisits}

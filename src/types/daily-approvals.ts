@@ -62,7 +62,7 @@ export type DailyApprovalWeek = {
   weekNumber: number;
   status: DailyApprovalWeekState;
   score: number | null;
-  /** نمرهٔ وزن‌دار این هفته از Nest (`weightedScore`) — برای نمایش «وزن این هفته» در هدر مودال. */
+  /** نمرهٔ وزن‌دار این هفته از Nest (`weightedScore`) — فقط داده؛ وزن هفته در هیچ مودالی نمایش داده نمی‌شود. */
   weightedScore?: number | null;
   text: string;
   files: DailyApprovalAttachment[];

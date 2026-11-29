@@ -27,6 +27,11 @@ type DailyApprovalPrincipalGradingFieldsProps = {
   onSupervisorVisitDatesChange: (value: string[]) => void;
   /** استاد راهنما حضورش را اعلام کرده — راهنمای مدیر برای تأیید. */
   mentorDeclaredPresence?: boolean;
+  /**
+   * ارزیابی مدیر قبلاً ثبت/قفل شده: مقادیر نمایش داده می‌شوند ولی فقط
+   * تأیید روزهای بازدید استاد قابل ویرایش می‌ماند.
+   */
+  locked?: boolean;
 };
 
 function DayCheckboxGroup({
@@ -35,15 +40,17 @@ function DayCheckboxGroup({
   days,
   selected,
   onChange,
+  disabled = false,
 }: {
   legend: string;
   hint?: ReactNode;
   days: PrincipalAttendanceDay[];
   selected: string[];
   onChange: (value: string[]) => void;
+  disabled?: boolean;
 }) {
   return (
-    <fieldset className="space-y-kv-pair border-0 p-0">
+    <fieldset disabled={disabled} className="space-y-kv-pair border-0 p-0">
       <legend className="mb-kv-pair">
         <KvTypography variant="body" as="span">
           {legend}
@@ -54,7 +61,9 @@ function DayCheckboxGroup({
         {days.map((day) => (
           <label
             key={day.isoDate}
-            className="flex cursor-pointer items-center gap-kv-pair rounded-kv-control border border-kv-brand/20 bg-kv-surface px-kv-stack py-kv-pair"
+            className={`flex items-center gap-kv-pair rounded-kv-control border border-kv-brand/20 bg-kv-surface px-kv-stack py-kv-pair ${
+              disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
+            }`}
           >
             <input
               type="checkbox"
@@ -137,6 +146,7 @@ export function DailyApprovalPrincipalGradingFields({
   supervisorVisitDates,
   onSupervisorVisitDatesChange,
   mentorDeclaredPresence = false,
+  locked = false,
 }: DailyApprovalPrincipalGradingFieldsProps) {
   return (
     <div className="space-y-kv-group rounded-kv-panel border-2 border-kv-brand/25 bg-kv-brand-soft/40 p-kv-section shadow-kv-soft">
@@ -145,12 +155,19 @@ export function DailyApprovalPrincipalGradingFields({
           ارزیابی توصیفی مدیریت مدرسه
         </KvTypography>
       </div>
+      {locked ? (
+        <KvTypography variant="caption" tone="muted" as="p">
+          ارزیابی شما برای این هفته نهایی شده است؛ فقط تأیید روزهای بازدید استاد
+          هنوز قابل ثبت است.
+        </KvTypography>
+      ) : null}
 
       <DayCheckboxGroup
         legend="تأیید حضور کارورز در مدرسه در این هفته:"
         days={attendanceDays}
         selected={attendanceDates}
         onChange={onAttendanceDatesChange}
+        disabled={locked}
       />
 
       <DayCheckboxGroup
@@ -167,12 +184,13 @@ export function DailyApprovalPrincipalGradingFields({
         onChange={onSupervisorVisitDatesChange}
       />
 
+      <fieldset disabled={locked} className="min-w-0 space-y-kv-group border-0 p-0">
       <div className="space-y-kv-pair">
         <div className="flex items-center justify-between gap-kv-pair">
           <KvTypography variant="label" as="span">
             سطح شایستگی کارورز (الزامی):
           </KvTypography>
-          {principalRating === null ? (
+          {principalRating === null && !locked ? (
             <Badge variant="danger">تکمیل این بخش اجباری است</Badge>
           ) : null}
         </div>
@@ -209,6 +227,7 @@ export function DailyApprovalPrincipalGradingFields({
         placeholder="توضیحات اختیاری خود را بنویسید..."
         onChange={(event) => onPrincipalFeedbackChange(event.target.value)}
       />
+      </fieldset>
     </div>
   );
 }
