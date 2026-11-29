@@ -337,9 +337,9 @@ export function DailyApprovalWeekGradingModal({
                       : 'تا وقتی استاد راهنما دسترسی را فعال نکند، امکان ثبت ارزیابی برای این گزارش وجود ندارد.'
                   }
                 />
-              ) : null}
-
-              <DailyApprovalWeekReportReadonly week={effectiveWeek} />
+              ) : (
+                <DailyApprovalWeekReportReadonly week={effectiveWeek} />
+              )}
 
               {role !== 'school_principal' ? (
                 <DailyApprovalPresenceStatus week={effectiveWeek} />
