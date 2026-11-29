@@ -320,6 +320,7 @@ export function WeeklyReportModal({
             <KvMultiFileDropzone
               files={modal.files}
               disabled={modal.locked || modal.busy}
+              readOnly={modal.locked}
               maxFileSizeMb={WEEKLY_REPORT_MAX_FILE_SIZE_MB}
               maxTotalSizeMb={WEEKLY_REPORT_MAX_TOTAL_SIZE_MB}
               accept={WEEKLY_REPORT_ACCEPT}

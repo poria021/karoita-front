@@ -28,6 +28,8 @@ export type KvMultiFileDropzoneProps = {
   id?: string;
   files: KvAttachmentItem[];
   disabled?: boolean;
+  /** فقط فهرست فایل‌ها را نشان می‌دهد؛ باکس آپلود (و متن «فقط قابل مشاهده است») پنهان می‌شود. */
+  readOnly?: boolean;
   maxFileSizeMb?: number;
   maxTotalSizeMb?: number;
   accept?: Accept;
@@ -62,6 +64,7 @@ export function KvMultiFileDropzone({
   id: idProp,
   files,
   disabled = false,
+  readOnly = false,
   maxFileSizeMb = 5,
   maxTotalSizeMb = 100,
   accept = DEFAULT_ACCEPT,
@@ -193,53 +196,57 @@ export function KvMultiFileDropzone({
     noKeyboard: disabled || isUploading,
   });
 
+  if (readOnly && files.length === 0) return null;
+
   return (
     <div className="space-y-kv-inline rounded-kv-panel border border-kv-border bg-kv-surface-muted/60 p-kv-group">
-      <div
-        {...getRootProps()}
-        className={kvDropzoneSurfaceClass({
-          disabled: disabled || isUploading,
-          isDragActive: disabled || isUploading ? false : isDragActive,
-          error: Boolean(localError),
-        })}
-      >
-        <input {...getInputProps()} id={id} />
-        <span
-          className={kvDropzoneIconClass({
+      {!readOnly ? (
+        <div
+          {...getRootProps()}
+          className={kvDropzoneSurfaceClass({
             disabled: disabled || isUploading,
             isDragActive: disabled || isUploading ? false : isDragActive,
+            error: Boolean(localError),
           })}
         >
-          <FaIcon
-            icon={isUploading ? faIcons.spinner : faIcons.cloudArrowUp}
-            size="sm"
-            spin={isUploading}
-          />
-        </span>
-        <KvTypography
-          variant="subtitle"
-          weight="black"
-          tone={disabled || isUploading ? 'disabled' : 'default'}
-          as="p"
-          align="center"
-        >
-          {isUploading
-            ? 'در حال بارگذاری فایل...'
-            : disabled
-              ? 'ضمیمه فایل در این وضعیت فقط قابل مشاهده است'
-              : isDragActive
-                ? 'فایل را اینجا رها کنید'
-                : 'کشیدن و رها کردن فایل‌ها یا کلیک جهت انتخاب'}
-        </KvTypography>
-        <KvTypography
-          variant="caption"
-          tone={disabled ? 'disabled' : 'muted'}
-          as="span"
-          align="center"
-        >
-          {acceptLabel}
-        </KvTypography>
-      </div>
+          <input {...getInputProps()} id={id} />
+          <span
+            className={kvDropzoneIconClass({
+              disabled: disabled || isUploading,
+              isDragActive: disabled || isUploading ? false : isDragActive,
+            })}
+          >
+            <FaIcon
+              icon={isUploading ? faIcons.spinner : faIcons.cloudArrowUp}
+              size="sm"
+              spin={isUploading}
+            />
+          </span>
+          <KvTypography
+            variant="subtitle"
+            weight="black"
+            tone={disabled || isUploading ? 'disabled' : 'default'}
+            as="p"
+            align="center"
+          >
+            {isUploading
+              ? 'در حال بارگذاری فایل...'
+              : disabled
+                ? 'ضمیمه فایل در این وضعیت فقط قابل مشاهده است'
+                : isDragActive
+                  ? 'فایل را اینجا رها کنید'
+                  : 'کشیدن و رها کردن فایل‌ها یا کلیک جهت انتخاب'}
+          </KvTypography>
+          <KvTypography
+            variant="caption"
+            tone={disabled ? 'disabled' : 'muted'}
+            as="span"
+            align="center"
+          >
+            {acceptLabel}
+          </KvTypography>
+        </div>
+      ) : null}
 
       {localError ? (
         <p role="alert" className="text-xs font-bold text-kv-danger">
