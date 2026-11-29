@@ -39,7 +39,10 @@ type UseDailyApprovalWeekGradingModalInput = {
   /** فقط تأیید روزهای بازدید استاد — وقتی ارزیابی اصلی مدیر قفل شده است. */
   onSavePrincipalVisits: (input: {
     principalSupervisorVisits: string[];
+    principalAttendance?: string[];
   }) => Promise<void>;
+  /** مدیر بدون دسترسی به گزارش: فقط حضور کارورز/بازدید استاد ثبت می‌شود. */
+  principalPresenceOnly?: boolean;
 };
 
 function modalTitle(
@@ -81,6 +84,7 @@ export function useDailyApprovalWeekGradingModal({
   onSaveMentor,
   onSavePrincipal,
   onSavePrincipalVisits,
+  principalPresenceOnly = false,
 }: UseDailyApprovalWeekGradingModalInput) {
   const {
     value: draftValue,
@@ -233,12 +237,21 @@ export function useDailyApprovalWeekGradingModal({
     if (role === 'school_principal') {
       // ارزیابی مدیر قبلاً ثبت/قفل شده (مثلاً بعد از نمرهٔ نهایی استاد): فقط
       // تأیید روزهای بازدید استاد مجاز است، نه پیام/امتیاز دوباره.
-      if (principalAlreadySubmitted) {
-        if (principalSupervisorVisits.length === 0) {
-          toast.error('لطفاً بازدید استاد راهنما را تأیید کنید.');
+      if (principalAlreadySubmitted || principalPresenceOnly) {
+        // وقتی ارزیابی قفل است حضور کارورز دیگر قابل ویرایش نیست.
+        const attendanceToSave = principalAlreadySubmitted ? [] : principalAttendance;
+        if (principalSupervisorVisits.length === 0 && attendanceToSave.length === 0) {
+          toast.error(
+            principalAlreadySubmitted
+              ? 'لطفاً بازدید استاد راهنما را تأیید کنید.'
+              : 'لطفاً حضور کارورز یا بازدید استاد راهنما را تأیید کنید.'
+          );
           return;
         }
-        await onSavePrincipalVisits({ principalSupervisorVisits });
+        await onSavePrincipalVisits({
+          principalSupervisorVisits,
+          principalAttendance: attendanceToSave,
+        });
         clearGradingDraft();
         return;
       }

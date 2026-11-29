@@ -107,6 +107,7 @@ type DailyApprovalWeekGradingModalProps = {
   }) => Promise<void>;
   onSavePrincipalVisits: (input: {
     principalSupervisorVisits: string[];
+    principalAttendance?: string[];
   }) => Promise<void>;
 };
 
@@ -139,6 +140,11 @@ export function DailyApprovalWeekGradingModal({
   }
   const effectiveTrainee = trainee ?? lastTarget?.trainee ?? null;
   const effectiveWeek = week ?? lastTarget?.week ?? null;
+  // معلم/مدیر تا وقتی استاد راهنما اجازه نداده گزارش را نمی‌بینند.
+  const observerReportBlocked =
+    isAttachmentObserverRole(role) &&
+    effectiveWeek !== null &&
+    !canObserverSeeAttachments(effectiveWeek);
 
   const modal = useDailyApprovalWeekGradingModal({
     role,
@@ -150,6 +156,7 @@ export function DailyApprovalWeekGradingModal({
     onSaveMentor,
     onSavePrincipal,
     onSavePrincipalVisits,
+    principalPresenceOnly: role === 'school_principal' && observerReportBlocked,
   });
 
   if (!effectiveTrainee || !effectiveWeek || loading) {
@@ -181,7 +188,9 @@ export function DailyApprovalWeekGradingModal({
         ? 'ثبت نهایی ارزیابی مربی'
         : role === 'school_principal' && modal.principalAlreadySubmitted
           ? 'ثبت بازدید استاد'
-          : 'ثبت نهایی ارزیابی مدیر';
+          : role === 'school_principal' && observerReportBlocked
+            ? 'ثبت حضور و بازدید'
+            : 'ثبت نهایی ارزیابی مدیر';
 
   // هر سه مسیر به بک‌اند واقعی وصل‌اند: نمرهٔ استاد → `PATCH student-weeks/{id}/score`؛
   // رد بدون نمره (استاد) و بازخورد+امتیاز معلم/مدیر → `POST conversations/{id}/messages`
@@ -192,6 +201,11 @@ export function DailyApprovalWeekGradingModal({
   // می‌تواند روزهای بازدید استاد را تأیید کند، پس دکمهٔ ثبتش مخفی نمی‌شود.
   const principalVisitsOnly =
     role === 'school_principal' && modal.principalAlreadySubmitted;
+  // مدیر بدون دسترسی به گزارش: ارزیابی توصیفی ممکن نیست، فقط حضور/بازدید.
+  const principalPresenceOnly =
+    role === 'school_principal' &&
+    observerReportBlocked &&
+    !modal.principalAlreadySubmitted;
 
   const alreadySubmitted =
     (role === 'supervisor_professor' && modal.supervisorLocked) ||
@@ -207,9 +221,14 @@ export function DailyApprovalWeekGradingModal({
   const saveDisabled =
     modal.disabled ||
     (role === 'mentor_teacher' && modal.mentorRatingMissing) ||
-    (principalVisitsOnly && modal.principalSupervisorVisits.length === 0);
+    (principalVisitsOnly && modal.principalSupervisorVisits.length === 0) ||
+    (principalPresenceOnly &&
+      modal.principalSupervisorVisits.length === 0 &&
+      modal.principalAttendance.length === 0);
 
-  const saveButton = alreadySubmitted ? null : (
+  const mentorReportBlocked = role === 'mentor_teacher' && observerReportBlocked;
+
+  const saveButton = alreadySubmitted || mentorReportBlocked ? null : (
     <KvButton
       type="button"
       color={
@@ -277,8 +296,16 @@ export function DailyApprovalWeekGradingModal({
               disabled={modal.disabled}
               className="min-w-0 space-y-kv-group border-0 p-0"
             >
-              {isAttachmentObserverRole(role) && !canObserverSeeAttachments(effectiveWeek) ? (
-                <KvAlert variant="error" title="شما مجوز دسترسی به این گزارش را ندارید" />
+              {observerReportBlocked ? (
+                <KvAlert
+                  variant="error"
+                  title="شما مجوز دسترسی به این گزارش را ندارید"
+                  description={
+                    role === 'school_principal'
+                      ? 'تا وقتی استاد راهنما دسترسی را فعال نکند، ثبت ارزیابی توصیفی ممکن نیست؛ فقط می‌توانید حضور کارورز و بازدید استاد را تأیید کنید.'
+                      : 'تا وقتی استاد راهنما دسترسی را فعال نکند، امکان ثبت ارزیابی برای این گزارش وجود ندارد.'
+                  }
+                />
               ) : null}
 
               <DailyApprovalWeekReportReadonly week={effectiveWeek} />
@@ -356,7 +383,7 @@ export function DailyApprovalWeekGradingModal({
                 </>
               ) : null}
 
-              {role === 'mentor_teacher' ? (
+              {role === 'mentor_teacher' && !observerReportBlocked ? (
                 <DailyApprovalMentorGradingFields
                   locked={mentorLocked}
                   mentorRating={
@@ -375,6 +402,7 @@ export function DailyApprovalWeekGradingModal({
               {role === 'school_principal' ? (
                 <DailyApprovalPrincipalGradingFields
                   locked={principalLocked}
+                  reportAccessDenied={observerReportBlocked}
                   principalRating={
                     principalLocked
                       ? ((lockedFeedback.principalRating ?? null) as DailyApprovalCompetencyRating | null)

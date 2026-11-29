@@ -432,12 +432,21 @@ export function useDailyApprovalsActions({
     [gradingTarget, gradingTrainee, refreshTraineeDerived]
   );
 
-  /** مدیر مدرسه: ثبت فقط روزهای بازدید استاد (وقتی ارزیابی اصلی‌اش قفل شده). */
+  /**
+   * مدیر مدرسه: ثبت فقط بازدید استاد (وقتی ارزیابی اصلی‌اش قفل شده) و/یا حضور
+   * کارورز (وقتی استاد راهنما دسترسی به گزارش را نداده).
+   */
   const savePrincipalSupervisorVisits = useCallback(
-    async (input: { principalSupervisorVisits: string[] }) => {
+    async (input: {
+      principalSupervisorVisits: string[];
+      principalAttendance?: string[];
+    }) => {
       scheduleWeekGradingSave({
         gradingTarget,
-        message: 'بازدید استاد راهنما از مدرسه ثبت شد.',
+        message:
+          (input.principalAttendance?.length ?? 0) > 0
+            ? 'حضور کارورز و بازدید استاد ثبت شد.'
+            : 'بازدید استاد راهنما از مدرسه ثبت شد.',
         setGradingTarget,
         commit: async (target) => {
           setActionBusy(true);
@@ -446,6 +455,7 @@ export function useDailyApprovalsActions({
               traineeId: target.traineeId,
               weekId: target.weekId,
               supervisorVisits: input.principalSupervisorVisits,
+              studentAttendance: input.principalAttendance,
             });
           } finally {
             setActionBusy(false);

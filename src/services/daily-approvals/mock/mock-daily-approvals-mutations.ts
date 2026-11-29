@@ -168,6 +168,7 @@ export function updateMockPrincipalSupervisorVisits(input: {
   traineeId: string;
   weekId: string;
   supervisorVisits: string[];
+  studentAttendance?: string[];
 }): DailyApprovalTrainee {
   const trainees = readTrainees();
   const traineeIndex = trainees.findIndex((row) => row.id === input.traineeId);
@@ -178,8 +179,9 @@ export function updateMockPrincipalSupervisorVisits(input: {
   }
   const weekIndex = trainee.weeks.findIndex((week) => week.id === input.weekId);
   if (weekIndex < 0) throw new Error('گزارش هفته یافت نشد.');
-  if (input.supervisorVisits.length === 0) {
-    throw new Error('حداقل یک روز بازدید استاد راهنما را انتخاب کنید.');
+  const attendance = [...(input.studentAttendance ?? [])].sort();
+  if (input.supervisorVisits.length === 0 && attendance.length === 0) {
+    throw new Error('لطفاً بازدید استاد راهنما را تأیید کنید.');
   }
 
   const current = trainee.weeks[weekIndex]!;
@@ -187,11 +189,16 @@ export function updateMockPrincipalSupervisorVisits(input: {
   const nextWeeks = [...trainee.weeks];
   nextWeeks[weekIndex] = {
     ...current,
-    mentorPresenceApproved: true,
-    mentorPresentAt: sorted[0],
+    ...(attendance.length > 0
+      ? { studentPresenceApproved: true, studentPresentAt: attendance[0] }
+      : {}),
+    ...(sorted.length > 0
+      ? { mentorPresenceApproved: true, mentorPresentAt: sorted[0] }
+      : {}),
     feedback: {
       ...current.feedback,
-      principalSupervisorVisits: sorted,
+      ...(attendance.length > 0 ? { principalAttendance: attendance } : {}),
+      ...(sorted.length > 0 ? { principalSupervisorVisits: sorted } : {}),
     },
   };
   const nextTrainee = withDerived({ ...trainee, weeks: nextWeeks });

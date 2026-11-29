@@ -192,16 +192,28 @@ export async function submitPrincipalFeedbackReal(
 export async function approveRealPrincipalSupervisorVisits(input: {
   weekId: string;
   supervisorVisits: string[];
+  /** تأیید حضور کارورز؛ وقتی مدیر به گزارش دسترسی ندارد و نمی‌تواند ارزیابی ثبت کند. */
+  studentAttendance?: string[];
 }): Promise<void> {
   requireNestTransport('DailyApprovalsService.updatePrincipalSupervisorVisits');
-  if (input.supervisorVisits.length === 0) {
-    throw new Error('لطفاً بازدید استاد راهنما را تأیید کنید.');
+  const attendance = input.studentAttendance ?? [];
+  if (input.supervisorVisits.length === 0 && attendance.length === 0) {
+    throw new Error('لطفاً حضور کارورز یا بازدید استاد راهنما را تأیید کنید.');
   }
-  await studentWeeksApi.approveMentorPresent(
-    input.weekId,
-    true,
-    earliestDayIso(input.supervisorVisits)
-  );
+  if (attendance.length > 0) {
+    await studentWeeksApi.approveStudentPresent(
+      input.weekId,
+      true,
+      earliestDayIso(attendance)
+    );
+  }
+  if (input.supervisorVisits.length > 0) {
+    await studentWeeksApi.approveMentorPresent(
+      input.weekId,
+      true,
+      earliestDayIso(input.supervisorVisits)
+    );
+  }
 }
 
 /**

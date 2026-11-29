@@ -32,6 +32,11 @@ type DailyApprovalPrincipalGradingFieldsProps = {
    * تأیید بازدید استاد قابل ویرایش می‌ماند.
    */
   locked?: boolean;
+  /**
+   * استاد راهنما اجازهٔ دسترسی به گزارش را نداده: فقط چک‌باکس‌های حضور
+   * نمایش داده می‌شوند و سطح شایستگی/بازخورد مخفی است.
+   */
+  reportAccessDenied?: boolean;
 };
 
 /**
@@ -167,12 +172,15 @@ export function DailyApprovalPrincipalGradingFields({
   onSupervisorVisitDatesChange,
   mentorDeclaredPresence = false,
   locked = false,
+  reportAccessDenied = false,
 }: DailyApprovalPrincipalGradingFieldsProps) {
   return (
     <div className="space-y-kv-group rounded-kv-panel border-2 border-kv-brand/25 bg-kv-brand-soft/40 p-kv-section shadow-kv-soft">
       <div className="flex items-center gap-kv-pair border-b border-kv-brand/20 pb-kv-pair">
         <KvTypography variant="subtitle" as="h4" tone="brand">
-          ارزیابی توصیفی مدیریت مدرسه
+          {reportAccessDenied
+            ? 'تأیید حضور و بازدید'
+            : 'ارزیابی توصیفی مدیریت مدرسه'}
         </KvTypography>
       </div>
       {locked ? (
@@ -204,6 +212,7 @@ export function DailyApprovalPrincipalGradingFields({
         onChange={onSupervisorVisitDatesChange}
       />
 
+      {reportAccessDenied ? null : (
       <fieldset disabled={locked} className="min-w-0 space-y-kv-group border-0 p-0">
       <div className="space-y-kv-pair">
         <div className="flex items-center justify-between gap-kv-pair">
@@ -248,6 +257,7 @@ export function DailyApprovalPrincipalGradingFields({
         onChange={(event) => onPrincipalFeedbackChange(event.target.value)}
       />
       </fieldset>
+      )}
     </div>
   );
 }

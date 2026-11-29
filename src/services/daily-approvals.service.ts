@@ -358,11 +358,14 @@ export const DailyApprovalsService = {
     traineeId: string;
     weekId: string;
     supervisorVisits: string[];
+    /** تأیید حضور کارورز (اختیاری) — برای مدیری که به گزارش دسترسی ندارد. */
+    studentAttendance?: string[];
   }): Promise<DailyApprovalTrainee> {
     if (isRealApiMode()) {
       await approveRealPrincipalSupervisorVisits({
         weekId: input.weekId,
         supervisorVisits: input.supervisorVisits,
+        studentAttendance: input.studentAttendance,
       });
       return emptyDailyApprovalStub(input.traineeId, input.weekId);
     }
