@@ -298,6 +298,45 @@ describe('گزارش‌های عملکرد (Nest)', () => {
     });
   });
 
+  it('ردیف معلم: school به‌صورت آرایه (پاسخ واقعی Nest) و نرخ پاسخ ۰ حفظ می‌شود', () => {
+    expect(
+      mapPerformanceRow(
+        'teacher-performance',
+        {
+          id: 't2',
+          fullName: 'اکرم رشیدیان',
+          school: [{ title: '۲ طلی', district: '۱ منطقه' }],
+          learnerCount: 3,
+          responseRate: 0,
+        },
+        0
+      )
+    ).toMatchObject({
+      schoolName: '۲ طلی',
+      regionName: '۱ منطقه',
+      n: 3,
+      resp: 0,
+    });
+  });
+
+  it('ردیف معلم: چند مدرسه با «،» جدا می‌شوند و نرخ پاسخ نال خالی می‌ماند', () => {
+    const row = mapPerformanceRow(
+      'teacher-performance',
+      {
+        id: 't3',
+        fullName: 'معلم',
+        school: [
+          { title: 'الف', district: 'منطقه ۱' },
+          { title: 'ب', district: 'منطقه ۱' },
+        ],
+        responseRate: null,
+      },
+      0
+    );
+    expect(row).toMatchObject({ schoolName: 'الف، ب', regionName: 'منطقه ۱' });
+    expect(row?.resp).toBeUndefined();
+  });
+
   it('ردیف مدرسه: جنسیت فارسی و averageScore نال خالی می‌ماند', () => {
     const row = mapPerformanceRow(
       'school-performance',

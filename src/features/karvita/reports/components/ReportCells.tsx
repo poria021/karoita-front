@@ -77,8 +77,8 @@ export function cellContent(
     }
     case 'percent': {
       const v = row[col.sortKey ?? col.id];
-      // صفر = ثبت‌نشده؛ خط تیره به‌جای ۰٪.
-      return typeof v === 'number' && v !== 0 ? (
+      // صفر = ثبت‌نشده؛ خط تیره به‌جای ۰٪ (مگر ستون `showZero` داشته باشد).
+      return typeof v === 'number' && (v !== 0 || col.showZero) ? (
         <PercentCell value={v} />
       ) : (
         '—'

@@ -119,34 +119,49 @@ function baseRow(rec: Record<string, unknown>, index: number): ReportRow {
   return { id: pickText(rec.id, rec._id) ?? `row-${index}`, s: '' };
 }
 
+/** مدرسه (و منطقهٔ) یک معلم؛ API می‌تواند آبجکت، رشته یا آرایه‌ای از آن‌ها بدهد. */
+function collectTeacherSchools(
+  rec: Record<string, unknown>
+): { title?: string; district?: string }[] {
+  const raw = rec.school ?? rec.schools;
+  const list = Array.isArray(raw) ? raw : raw != null ? [raw] : [];
+  return list.map((item) => {
+    if (typeof item === 'string') return { title: pickText(item) };
+    if (item && typeof item === 'object') {
+      const school = item as Record<string, unknown>;
+      return {
+        title: pickText(school.title, school.name),
+        district: pickText(school.district),
+      };
+    }
+    return {};
+  });
+}
+
+/** مقدارهای غیرخالیِ یکتا با «،» به هم وصل می‌شوند؛ اگر چیزی نبود `undefined`. */
+function joinUnique(values: (string | undefined)[]): string | undefined {
+  const unique = Array.from(
+    new Set(values.filter((v): v is string => Boolean(v)))
+  );
+  return unique.length > 0 ? unique.join('، ') : undefined;
+}
+
 function mapTeacherPerformance(
   rec: Record<string, unknown>,
   index: number
 ): ReportRow {
-  // مدرسه ممکن است آبجکت، رشته یا (در بعضی پاسخ‌ها) آرایهٔ `schools` باشد.
-  const firstSchool = Array.isArray(rec.schools) ? rec.schools[0] : undefined;
-  const schoolSource = rec.school ?? firstSchool;
-  const school =
-    schoolSource && typeof schoolSource === 'object'
-      ? (schoolSource as Record<string, unknown>)
-      : {};
+  const schools = collectTeacherSchools(rec);
   return {
     ...baseRow(rec, index),
     name: pickText(rec.fullName),
     code: pickText(rec.personnelCode),
     phone: pickText(rec.phone),
-    schoolName: pickText(
-      school.title,
-      school.name,
-      typeof schoolSource === 'string' ? schoolSource : undefined,
-      rec.schoolTitle,
-      rec.schoolName
-    ),
-    regionName: pickText(
-      school.district,
-      rec.district,
-      rec.educationalDistrict
-    ),
+    schoolName:
+      joinUnique(schools.map((s) => s.title)) ??
+      pickText(rec.schoolTitle, rec.schoolName),
+    regionName:
+      joinUnique(schools.map((s) => s.district)) ??
+      pickText(rec.district, rec.educationalDistrict),
     n: pickNumber(rec.learnerCount),
     resp: pickNumber(rec.responseRate),
   };
@@ -314,6 +329,8 @@ export const PERFORMANCE_COLUMNS: Record<
       title: 'درصد جلسه‌های پاسخ‌داده‌شده',
       kind: 'percent',
       sortKey: 'resp',
+      // ۰ از API یک مقدار واقعی است («—» فقط وقتی API مقدار نداده).
+      showZero: true,
     },
   ],
   // هر ردیف یک مدرسه — سورت فقط روی نرخ پاسخ و میانگین نمره
