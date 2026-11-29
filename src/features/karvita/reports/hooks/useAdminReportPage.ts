@@ -131,7 +131,7 @@ const NO_HIDDEN_FILTER_KEYS: readonly ReportFilterKey[] = [];
 const NO_EXTRA_FILTER_KEYS: readonly ReportFilterKey[] = [];
 
 /** مدت اعتبار نتیجهٔ جدول در حافظه؛ برگشت به تب/ترکیب قبلی در این مدت بدون درخواست جدید است. */
-const REPORT_CACHE_TTL_MS = 5 * 60 * 1000;
+const REPORT_CACHE_TTL_MS = 60 * 1000;
 
 type CachedReportPage = {
   at: number;

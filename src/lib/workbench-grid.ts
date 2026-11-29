@@ -622,7 +622,13 @@ function evaluationSlots(
         colStart: 7,
         // معلم/مدیر: ردیف ۲ را «در انتظار بررسی» گرفته؛ میانگین زیر آن.
         rowStart: showPendingBesideAnnouncements ? 3 : 2,
-        rowSpan: pendingAboveAverages ? 3 : 2,
+        // معلم/مدیر مدرسه: نمودار فقط ردیف ۳ را می‌گیرد، هم‌قدِ «ضعیف‌ترین/قوی‌ترین»
+        // کنارش؛ با rowSpan ۲ ردیف ۴ (کارت‌های تعداد زیر تبلیغ) نمودار را بلند می‌کرد.
+        rowSpan: pendingAboveAverages
+          ? 3
+          : showPendingBesideAnnouncements && showStudentGradeRanking
+            ? 1
+            : 2,
         stretch: true,
       },
       ...(pendingAboveAverages

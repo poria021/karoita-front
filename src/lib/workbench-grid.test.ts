@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { workbenchLayoutOptionsForRole } from '@/features/karvita/dashboard/lib/workbench-layout-options';
+
 import {
   WORKBENCH_FULL_BLEED_ROW_CLASS,
   WORKBENCH_LEARNER_GRADES_INNER_CLASS,
@@ -427,6 +429,52 @@ describe('workbenchLayoutForRole', () => {
       const slots = workbenchLayoutForRole(role, { showAd: false });
       expect(workbenchSlotById(slots, 'teacher_count')).toBeUndefined();
     }
+  });
+
+  it('school principal / mentor teacher: the averages chart is exactly as tall as the ranking box and nothing overlaps', () => {
+    for (const role of ['mentor_teacher', 'school_principal'] as const) {
+      for (const showAd of [true, false]) {
+        const slots = workbenchLayoutForRole(role, {
+          ...workbenchLayoutOptionsForRole(role),
+          showAd,
+        });
+        const averages = workbenchSlotById(slots, 'course_averages')!.placement;
+        const ranking = workbenchSlotById(slots, 'student_grade_ranking')!
+          .placement;
+        expect(averages.rowStart, `${role} ad=${showAd}`).toBe(ranking.rowStart);
+        expect(averages.rowSpan ?? 1, `${role} ad=${showAd}`).toBe(
+          ranking.rowSpan ?? 1
+        );
+
+        const rows = (slot: WorkbenchBoxSlot) => {
+          const start = slot.placement.rowStart ?? 1;
+          return [start, start + (slot.placement.rowSpan ?? 1)];
+        };
+        for (const a of slots) {
+          for (const b of slots) {
+            if (a === b) continue;
+            const [aS, aE] = rows(a);
+            const [bS, bE] = rows(b);
+            const [a0, a1] = span(a);
+            const [b0, b1] = span(b);
+            const overlap = aS < bE && bS < aE && a0 < b1 && b0 < a1;
+            expect(
+              overlap,
+              `${a.id} overlaps ${b.id} (${role}, ad=${showAd})`
+            ).toBe(false);
+          }
+        }
+      }
+    }
+  });
+
+  it('school principal: the teacher count lives in the learner counts box, not as a separate slot', () => {
+    const slots = workbenchLayoutForRole(
+      'school_principal',
+      workbenchLayoutOptionsForRole('school_principal')
+    );
+    expect(workbenchSlotById(slots, 'teacher_count')).toBeUndefined();
+    expect(workbenchSlotById(slots, 'learner_counts')).toBeDefined();
   });
 
   it('adds the course averages box beside the announcements only when asked for', () => {

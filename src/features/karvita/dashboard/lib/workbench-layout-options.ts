@@ -23,7 +23,8 @@ export function workbenchLayoutOptionsForRole(
     showStudentGradesCard: kind === 'evaluation',
     showPendingBesideAnnouncements:
       role === 'mentor_teacher' || role === 'school_principal',
-    showTeacherCount: role === 'school_principal',
+    // «معلمان» برای مدیر مدرسه داخل خودِ باکس «تعداد فراگیران» است؛ باکس جدا روی
+    // «ضعیف‌ترین و قوی‌ترین معلمان» می‌افتاد.
     showRegionalCounts:
       role === 'regional_edu_admin' ||
       role === 'faculty_role' ||

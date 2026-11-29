@@ -384,6 +384,28 @@ export async function fetchLearnersFilterBox(
 }
 
 /**
+ * باکس استانِ «نمرات فراگیران» وقتی در پاسخ دسته‌ای نیامده: یک GET جدا با `field=province`.
+ * استان والد ندارد؛ فقط دوره فرستاده می‌شود. هر خطا یعنی «باکس نیست» و صفحه نمی‌شکند.
+ */
+async function fetchGradesProvinceBox(
+  period: ReportPeriodState,
+  paths: LearnersReportPaths
+): Promise<LearnersFilterBox> {
+  try {
+    const box = await fetchLearnersFilterBox(
+      'province',
+      {},
+      period,
+      undefined,
+      paths
+    );
+    return box.status === 'ok' ? box : { status: 'absent' };
+  } catch {
+    return { status: 'absent' };
+  }
+}
+
+/**
  * همهٔ باکس‌های مجاز نقش در یک درخواست (بدون `field`)، مثل مستند حضور و غیاب.
  * idهای انتخاب‌شده با نام پارامتر جدول فرستاده می‌شوند؛ سرور خودش آبشار را اعمال می‌کند.
  * کلیدی که در پاسخ نیامده یعنی برای این نقش مخفی است.
@@ -427,6 +449,11 @@ export async function fetchLearnersFilterBoxes(
         for (const key of keys) {
           const options = mapOptions(raw, boxes[key]!);
           out[key] = options ? { status: 'ok', options } : { status: 'absent' };
+        }
+        // «نمرات فراگیران»: پاسخ بدون `field` برای بعضی نقش‌ها `provinces` ندارد؛
+        // ولی Swagger `field=province` را برای همین گزارش می‌پذیرد و جدول `provinceId` دارد.
+        if (isGradesPaths(paths) && out.province?.status === 'absent') {
+          out.province = await fetchGradesProvinceBox(period, paths);
         }
         return out;
       } catch (error) {
