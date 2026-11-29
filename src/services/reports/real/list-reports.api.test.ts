@@ -135,4 +135,52 @@ describe('list reports API (schools/faculties/provinces/teachers/principals/prof
       mapListRow({ _id: 'x', title: 'دانشکدهٔ فنی', city: { title: 'شیراز' } }, 0)
     ).toMatchObject({ id: 'x', name: 'دانشکدهٔ فنی', cityName: 'شیراز' });
   });
+
+  it('معلم/مدیر مدرسه: school آرایه‌ای از { title, district } است (پاسخ واقعی Nest)', () => {
+    expect(
+      mapListRow(
+        {
+          id: 't1',
+          fullName: 'اکرم رشیدیان',
+          personnelCode: '12013684',
+          school: [{ title: '۲ طلی', district: '۱ منطقه' }],
+          learnerCount: 3,
+        },
+        0
+      )
+    ).toMatchObject({
+      name: 'اکرم رشیدیان',
+      schoolName: '۲ طلی',
+      regionName: '۱ منطقه',
+      n: 3,
+    });
+  });
+
+  it('چند مدرسه با «،» جدا می‌شوند و مقدار تکراری یک بار می‌آید', () => {
+    expect(
+      mapListRow(
+        {
+          id: 'p1',
+          fullName: 'مدیر',
+          school: [
+            { title: 'الف', district: 'منطقه ۱' },
+            { title: 'ب', district: 'منطقه ۱' },
+          ],
+        },
+        0
+      )
+    ).toMatchObject({ schoolName: 'الف، ب', regionName: 'منطقه ۱' });
+  });
+
+  it('school به‌صورت آبجکت یا رشته همچنان خوانده می‌شود و بدون مدرسه خالی می‌ماند', () => {
+    expect(
+      mapListRow({ id: 'a', school: { title: 'نمونه', district: 'منطقه ۲' } }, 0)
+    ).toMatchObject({ schoolName: 'نمونه', regionName: 'منطقه ۲' });
+    expect(mapListRow({ id: 'b', school: 'دبیرستان' }, 0)).toMatchObject({
+      schoolName: 'دبیرستان',
+    });
+    const empty = mapListRow({ id: 'c', school: [] }, 0);
+    expect(empty?.schoolName).toBeUndefined();
+    expect(empty?.regionName).toBeUndefined();
+  });
 });
