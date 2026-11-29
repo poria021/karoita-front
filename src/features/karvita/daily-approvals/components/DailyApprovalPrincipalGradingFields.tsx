@@ -7,13 +7,17 @@ import { KvSelectField } from '@/components/shared/fields/KvSelectField';
 import { KvSelectItem } from '@/components/shared/fields/KvSelect';
 import { KvTextArea } from '@/components/shared/fields/KvTextArea';
 import { KvTypography } from '@/components/shared/KvTypography';
-import type { DailyApprovalCompetencyRating } from '@/types/daily-approvals';
+import type {
+  DailyApprovalCompetencyRating,
+  DailyApprovalWeek,
+} from '@/types/daily-approvals';
 
 import type { PrincipalAttendanceDay } from '../lib/principalAttendanceDays';
 import {
   competencyRatingLabel,
   DAILY_APPROVAL_COMPETENCY_OPTIONS,
 } from '../constants';
+import { PresenceStateBadge } from './DailyApprovalPresenceStatus';
 
 type DailyApprovalPrincipalGradingFieldsProps = {
   principalRating: DailyApprovalCompetencyRating | null;
@@ -25,8 +29,8 @@ type DailyApprovalPrincipalGradingFieldsProps = {
   onAttendanceDatesChange: (value: string[]) => void;
   supervisorVisitDates: string[];
   onSupervisorVisitDatesChange: (value: string[]) => void;
-  /** استاد راهنما حضورش را اعلام کرده — راهنمای مدیر برای تأیید. */
-  mentorDeclaredPresence?: boolean;
+  /** هفتهٔ جاری — برای نمایش بج‌های وضعیت حضور کنار چک‌باکس‌ها. */
+  week: DailyApprovalWeek;
   /**
    * ارزیابی مدیر قبلاً ثبت/قفل شده: مقادیر نمایش داده می‌شوند ولی فقط
    * تأیید بازدید استاد قابل ویرایش می‌ماند.
@@ -63,6 +67,7 @@ function PresenceCheckbox({
   title,
   description,
   hint,
+  badge,
   days,
   selected,
   onChange,
@@ -71,6 +76,8 @@ function PresenceCheckbox({
   title: string;
   description?: string;
   hint?: ReactNode;
+  /** بج وضعیت (اعلام‌شده/تأییدشده) که انتهای همان ردیف می‌نشیند. */
+  badge?: ReactNode;
   days: PrincipalAttendanceDay[];
   selected: string[];
   onChange: (value: string[]) => void;
@@ -110,6 +117,7 @@ function PresenceCheckbox({
             </KvTypography>
           ) : null}
         </span>
+        {badge ? <span className="ms-auto shrink-0 self-center">{badge}</span> : null}
       </label>
     </div>
   );
@@ -170,7 +178,7 @@ export function DailyApprovalPrincipalGradingFields({
   onAttendanceDatesChange,
   supervisorVisitDates,
   onSupervisorVisitDatesChange,
-  mentorDeclaredPresence = false,
+  week,
   locked = false,
   reportAccessDenied = false,
 }: DailyApprovalPrincipalGradingFieldsProps) {
@@ -179,6 +187,7 @@ export function DailyApprovalPrincipalGradingFields({
     <div className="space-y-kv-pair">
       <PresenceCheckbox
         title="کارورز در این هفته در مدرسه حضور داشته است."
+        badge={<PresenceStateBadge week={week} kind="student" />}
         days={attendanceDays}
         selected={attendanceDates}
         onChange={onAttendanceDatesChange}
@@ -187,13 +196,7 @@ export function DailyApprovalPrincipalGradingFields({
 
       <PresenceCheckbox
         title="استاد راهنما در این هفته به مدرسه آمده و بازدید داشته است."
-        hint={
-          mentorDeclaredPresence ? (
-            <Badge variant="warning" className="mb-kv-pair">
-              استاد راهنما حضور خود در مدرسه را برای این هفته اعلام کرده است
-            </Badge>
-          ) : null
-        }
+        badge={<PresenceStateBadge week={week} kind="mentor" />}
         days={attendanceDays}
         selected={supervisorVisitDates}
         onChange={onSupervisorVisitDatesChange}

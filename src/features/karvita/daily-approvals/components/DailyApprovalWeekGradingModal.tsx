@@ -310,7 +310,9 @@ export function DailyApprovalWeekGradingModal({
 
               <DailyApprovalWeekReportReadonly week={effectiveWeek} />
 
-              <DailyApprovalPresenceStatus week={effectiveWeek} />
+              {role !== 'school_principal' ? (
+                <DailyApprovalPresenceStatus week={effectiveWeek} />
+              ) : null}
 
               {/* بازخورد استاد همیشه اینجا نمایش داده می‌شود — DailyApprovalSupervisorGradingFields
                   آن را (چون فیلد قابل‌ویرایش خودِ استاد است) دوباره نشان نمی‌دهد.
@@ -422,10 +424,7 @@ export function DailyApprovalWeekGradingModal({
                   onAttendanceDatesChange={modal.setPrincipalAttendance}
                   supervisorVisitDates={modal.principalSupervisorVisits}
                   onSupervisorVisitDatesChange={modal.setPrincipalSupervisorVisits}
-                  mentorDeclaredPresence={
-                    effectiveWeek.mentorPresent === true ||
-                    effectiveWeek.schoolVisited === true
-                  }
+                  week={effectiveWeek}
                 />
               ) : null}
             </fieldset>
