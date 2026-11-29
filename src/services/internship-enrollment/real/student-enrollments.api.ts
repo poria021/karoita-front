@@ -195,16 +195,16 @@ export const studentEnrollmentsApi = {
    * را می‌پذیریم تا کارت‌های هفته در همهٔ نقش‌ها نمایش داده شوند.
    */
   async listWeeks(id: string): Promise<NestStudentWeek[]> {
-    const raw = await apiClient.getJson<unknown>(
-      NEST_STUDENT_ENROLLMENT_PATHS.weeks(id)
+    const raw = await sharedRead(`${SHARED_PREFIX}weeks:${id}`, () =>
+      apiClient.getJson<unknown>(NEST_STUDENT_ENROLLMENT_PATHS.weeks(id))
     );
     return parseNestPagedList<NestStudentWeek>(raw).data;
   },
 
   /** GET `/api/v1/student-enrollments/{id}/score-summary`. */
   async getScoreSummary(id: string): Promise<NestScoreSummary | null> {
-    const raw = await apiClient.getJson<unknown>(
-      NEST_STUDENT_ENROLLMENT_PATHS.scoreSummary(id)
+    const raw = await sharedRead(`${SHARED_PREFIX}score-summary:${id}`, () =>
+      apiClient.getJson<unknown>(NEST_STUDENT_ENROLLMENT_PATHS.scoreSummary(id))
     );
     return isRecord(raw) ? (raw as NestScoreSummary) : null;
   },
