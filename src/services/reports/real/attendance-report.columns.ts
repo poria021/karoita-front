@@ -45,23 +45,16 @@ export function getLearnersAttendanceColumns(
 }
 
 /**
- * هر ردیف یک استاد است. سه عدد جدا نشان داده می‌شود و یکی نیستند:
- * - `att`      ← attendancePercent: هم استاد حاضر بوده هم مدیر مدرسه تایید کرده
+ * هر ردیف یک استاد است. دو عدد جدا نشان داده می‌شود و یکی نیستند:
  * - `attProf`  ← professorConfirmedRate: استاد حضور خودش را زده
  * - `attMgr`   ← attendanceRate: مدیر مدرسه حضور استاد را تایید کرده
+ * (ستون‌های «شهر» و «درصد حضور» عمداً نمایش داده نمی‌شوند.)
  */
 export const PROFESSORS_ATTENDANCE_COLUMNS: ReportColumnDef[] = [
   { id: 'name', title: 'نام', kind: 'text', sortKey: 'name' },
   { id: 'code', title: 'کد استادی', kind: 'text', sortKey: 'code' },
   { id: 'fac', title: 'دانشکده', kind: 'text', sortKey: 'facName' },
   { id: 'province', title: 'استان', kind: 'text', sortKey: 'provName' },
-  { id: 'city', title: 'شهر', kind: 'text', sortKey: 'cityName' },
-  {
-    id: 'att',
-    title: 'درصد حضور (تاییدشده توسط استاد و مدیر)',
-    kind: 'percent',
-    sortKey: 'att',
-  },
   {
     id: 'attProf',
     title: 'نرخ حضور ثبت‌شده توسط استاد',

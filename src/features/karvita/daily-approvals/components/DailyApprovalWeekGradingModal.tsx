@@ -9,6 +9,10 @@ import { KvButton } from '@/components/shared/KvButton';
 import { KvBusySurface } from '@/components/shared/table/KvBusySurface';
 import { KvTypography } from '@/components/shared/KvTypography';
 import {
+  canObserverSeeAttachments,
+  isAttachmentObserverRole,
+} from '@/services/daily-approvals/attachment-visibility';
+import {
   KvDialog,
   KvDialogContent,
   KvDialogDescription,
@@ -273,6 +277,10 @@ export function DailyApprovalWeekGradingModal({
               disabled={modal.disabled}
               className="min-w-0 space-y-kv-group border-0 p-0"
             >
+              {isAttachmentObserverRole(role) && !canObserverSeeAttachments(effectiveWeek) ? (
+                <KvAlert variant="error" title="شما مجوز دسترسی به این گزارش را ندارید" />
+              ) : null}
+
               <DailyApprovalWeekReportReadonly week={effectiveWeek} />
 
               <DailyApprovalPresenceStatus week={effectiveWeek} />

@@ -497,6 +497,33 @@ function pickNumber(value: unknown): number | undefined {
   return undefined;
 }
 
+/** مدرسه (و منطقهٔ) یک ردیف؛ `school` می‌تواند رشته، آبجکت `{ title, district }` یا آرایه‌ای از آن‌ها باشد. */
+function collectSchools(
+  rec: Record<string, unknown>
+): { title?: string; district?: string }[] {
+  const raw = rec.school ?? rec.schools;
+  const list = Array.isArray(raw) ? raw : raw != null ? [raw] : [];
+  return list.map((item) => {
+    if (typeof item === 'string') return { title: pickText(item) };
+    if (item && typeof item === 'object') {
+      const school = item as Record<string, unknown>;
+      return {
+        title: pickText(school.title, school.name),
+        district: pickText(school.district),
+      };
+    }
+    return {};
+  });
+}
+
+/** مقدارهای غیرخالیِ یکتا با «،» به هم وصل می‌شوند؛ اگر چیزی نبود `undefined`. */
+function joinUnique(values: (string | undefined)[]): string | undefined {
+  const unique = Array.from(
+    new Set(values.filter((v): v is string => Boolean(v)))
+  );
+  return unique.length > 0 ? unique.join('، ') : undefined;
+}
+
 /**
  * شکل ردیف جدول در مستند نیامده؛ نگاشت عمداً چند نام محتمل را می‌پذیرد
  * و فیلد ناموجود را خالی می‌گذارد (نه ماکت، نه حدس).
@@ -517,6 +544,7 @@ export function mapListRow(raw: unknown, index: number): ReportRow | null {
       rec.provinceName
     ) ?? (first || last ? [first, last].filter(Boolean).join(' ') : undefined);
   const id = pickText(rec.id, rec._id) ?? `row-${index}`;
+  const schools = collectSchools(rec);
 
   return {
     id,
@@ -534,16 +562,14 @@ export function mapListRow(raw: unknown, index: number): ReportRow | null {
     ),
     provName: pickText(rec.province, rec.provinceTitle),
     cityName: pickText(rec.city, rec.cityTitle, rec.cityName),
-    regionName: pickText(
-      rec.educationalDistrict,
-      rec.educationalDistrictTitle,
-      rec.district,
-      rec.region,
-      // معلمان/مدیران مدارس: `school` = { title, district }.
-      rec.school && typeof rec.school === 'object'
-        ? (rec.school as Record<string, unknown>).district
-        : undefined
-    ),
+    // معلمان/مدیران مدارس: `school` = [{ title, district }].
+    regionName:
+      pickText(
+        rec.educationalDistrict,
+        rec.educationalDistrictTitle,
+        rec.district,
+        rec.region
+      ) ?? joinUnique(schools.map((s) => s.district)),
     // مدارس: `gender` = Boy | Girl.
     genderLabel:
       rec.gender === 'Boy'
@@ -559,7 +585,8 @@ export function mapListRow(raw: unknown, index: number): ReportRow | null {
         : undefined
     ),
     facName: pickText(rec.university, rec.universityTitle, rec.faculty),
-    schoolName: pickText(rec.school, rec.schoolTitle),
+    schoolName:
+      joinUnique(schools.map((s) => s.title)) ?? pickText(rec.schoolTitle),
     profName: pickText(rec.professor, rec.professorName),
     teacherName: pickText(rec.teacher, rec.teacherName),
     n: pickNumber(rec.learnerCount) ?? pickNumber(rec.count),
