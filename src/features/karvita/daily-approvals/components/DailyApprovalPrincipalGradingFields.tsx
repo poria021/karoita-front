@@ -29,64 +29,84 @@ type DailyApprovalPrincipalGradingFieldsProps = {
   mentorDeclaredPresence?: boolean;
   /**
    * ارزیابی مدیر قبلاً ثبت/قفل شده: مقادیر نمایش داده می‌شوند ولی فقط
-   * تأیید روزهای بازدید استاد قابل ویرایش می‌ماند.
+   * تأیید بازدید استاد قابل ویرایش می‌ماند.
    */
   locked?: boolean;
 };
 
-function DayCheckboxGroup({
-  legend,
+/**
+ * روزِ پیش‌فرضی که با تیک‌زدن چک‌باکس ذخیره می‌شود: امروز اگر داخل هفتهٔ
+ * نمایش‌داده‌شده باشد، وگرنه اولین روز هفته. (بک‌اند فقط یک زمان برای هر
+ * حضور نگه می‌دارد، پس انتخاب روزبه‌روز لازم نیست.)
+ */
+function defaultPresenceIso(days: PrincipalAttendanceDay[]): string | null {
+  if (days.length === 0) return null;
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
+    2,
+    '0'
+  )}-${String(now.getDate()).padStart(2, '0')}`;
+  return days.find((day) => day.isoDate === today)?.isoDate ?? days[0]!.isoDate;
+}
+
+/**
+ * یک چک‌باکس «بودن / نبودن» — هم‌استایل چک‌باکس «به مدرسه رفته‌ام» پنل استاد
+ * راهنما. مقدار همچنان به‌صورت آرایهٔ تاریخ نگه داشته می‌شود تا قرارداد
+ * فرم و سرویس تغییر نکند: تیک‌خورده = یک تاریخ، تیک‌نخورده = آرایهٔ خالی.
+ */
+function PresenceCheckbox({
+  title,
+  description,
   hint,
   days,
   selected,
   onChange,
   disabled = false,
 }: {
-  legend: string;
+  title: string;
+  description?: string;
   hint?: ReactNode;
   days: PrincipalAttendanceDay[];
   selected: string[];
   onChange: (value: string[]) => void;
   disabled?: boolean;
 }) {
+  const checked = selected.length > 0;
+
   return (
-    <fieldset disabled={disabled} className="space-y-kv-pair border-0 p-0">
-      <legend className="mb-kv-pair">
-        <KvTypography variant="body" as="span">
-          {legend}
-        </KvTypography>
-      </legend>
+    <div className="space-y-kv-pair">
       {hint}
-      <div className="grid grid-cols-1 gap-kv-pair sm:grid-cols-2">
-        {days.map((day) => (
-          <label
-            key={day.isoDate}
-            className={`flex items-center gap-kv-pair rounded-kv-control border border-kv-brand/20 bg-kv-surface px-kv-stack py-kv-pair ${
-              disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
-            }`}
-          >
-            <input
-              type="checkbox"
-              className="size-4 shrink-0 accent-kv-brand"
-              checked={selected.includes(day.isoDate)}
-              onChange={(event) =>
-                onChange(
-                  event.target.checked
-                    ? [...selected, day.isoDate]
-                    : selected.filter((iso) => iso !== day.isoDate)
-                )
-              }
-            />
-            <KvTypography variant="body" as="span">
-              {day.weekdayLabel}
+      <label
+        className={`flex items-start gap-kv-pair rounded-kv-control border border-kv-border bg-kv-surface-muted p-kv-group ${
+          disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
+        }`}
+      >
+        <input
+          type="checkbox"
+          className="mt-0.5 size-4 shrink-0 accent-kv-brand disabled:cursor-not-allowed disabled:opacity-60"
+          disabled={disabled}
+          checked={checked}
+          onChange={(event) => {
+            if (!event.target.checked) {
+              onChange([]);
+              return;
+            }
+            const iso = defaultPresenceIso(days);
+            onChange(iso ? [iso] : []);
+          }}
+        />
+        <span className="space-y-1">
+          <KvTypography variant="caption" weight="bold" as="span">
+            {title}
+          </KvTypography>
+          {description ? (
+            <KvTypography variant="caption" tone="muted" as="p">
+              {description}
             </KvTypography>
-            <KvTypography variant="caption" tone="muted" as="span">
-              {day.dateLabel}
-            </KvTypography>
-          </label>
-        ))}
-      </div>
-    </fieldset>
+          ) : null}
+        </span>
+      </label>
+    </div>
   );
 }
 
@@ -98,8 +118,8 @@ type DailyApprovalPrincipalVisitFieldsProps = {
 };
 
 /**
- * بعد از نمرهٔ نهایی استاد ارزیابی مدیر قفل می‌شود، ولی تأیید روزهای بازدید
- * استاد از مدرسه هنوز باید باز باشد — این بلوک فقط همان چک‌باکس‌ها را نشان می‌دهد.
+ * بعد از نمرهٔ نهایی استاد ارزیابی مدیر قفل می‌شود، ولی تأیید بازدید
+ * استاد از مدرسه هنوز باید باز باشد — این بلوک فقط همان چک‌باکس را نشان می‌دهد.
  */
 export function DailyApprovalPrincipalVisitFields({
   attendanceDays,
@@ -115,11 +135,11 @@ export function DailyApprovalPrincipalVisitFields({
         </KvTypography>
       </div>
       <KvTypography variant="caption" tone="muted" as="p">
-        ارزیابی شما برای این هفته نهایی شده است؛ فقط تأیید روزهای بازدید استاد
+        ارزیابی شما برای این هفته نهایی شده است؛ فقط تأیید بازدید استاد
         هنوز قابل ثبت است.
       </KvTypography>
-      <DayCheckboxGroup
-        legend="تأیید بازدید استاد راهنما از مدرسه در این هفته (روزهایی که استاد به مدرسه آمده):"
+      <PresenceCheckbox
+        title="استاد راهنما در این هفته به مدرسه آمده و بازدید داشته است."
         hint={
           mentorDeclaredPresence ? (
             <Badge variant="warning" className="mb-kv-pair">
@@ -157,21 +177,21 @@ export function DailyApprovalPrincipalGradingFields({
       </div>
       {locked ? (
         <KvTypography variant="caption" tone="muted" as="p">
-          ارزیابی شما برای این هفته نهایی شده است؛ فقط تأیید روزهای بازدید استاد
+          ارزیابی شما برای این هفته نهایی شده است؛ فقط تأیید بازدید استاد
           هنوز قابل ثبت است.
         </KvTypography>
       ) : null}
 
-      <DayCheckboxGroup
-        legend="تأیید حضور کارورز در مدرسه در این هفته:"
+      <PresenceCheckbox
+        title="کارورز در این هفته در مدرسه حضور داشته است."
         days={attendanceDays}
         selected={attendanceDates}
         onChange={onAttendanceDatesChange}
         disabled={locked}
       />
 
-      <DayCheckboxGroup
-        legend="تأیید بازدید استاد راهنما از مدرسه در این هفته (روزهایی که استاد به مدرسه آمده):"
+      <PresenceCheckbox
+        title="استاد راهنما در این هفته به مدرسه آمده و بازدید داشته است."
         hint={
           mentorDeclaredPresence ? (
             <Badge variant="warning" className="mb-kv-pair">
