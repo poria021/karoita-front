@@ -92,9 +92,17 @@ function isWideField(col: ReportColumnDef, row: ReportRow): boolean {
   return typeof v === 'string' && v.length > 22;
 }
 
-function MetricRow({ title, value }: { title: string; value: number | null }) {
-  // صفر = ثبت‌نشده.
-  const empty = value === null || value === 0;
+function MetricRow({
+  title,
+  value,
+  showZero,
+}: {
+  title: string;
+  value: number | null;
+  showZero?: boolean;
+}) {
+  // صفر = ثبت‌نشده (مگر ستون `showZero` داشته باشد).
+  const empty = value === null || (value === 0 && !showZero);
   const pct = empty ? 0 : Math.min(100, Math.max(0, value));
   return (
     <div className="flex flex-col gap-kv-field">
@@ -306,7 +314,7 @@ function ReportCard({ page, layout, row, index }: ReportCardProps) {
                   >
                     <span>{col.title}</span>
                     <span className="font-black tabular-nums text-kv-text">
-                      {typeof v === 'number' && v !== 0
+                      {typeof v === 'number' && (v !== 0 || col.showZero)
                         ? `${toPersianDigits(v)}٪`
                         : '—'}
                     </span>
@@ -361,6 +369,7 @@ function ReportCard({ page, layout, row, index }: ReportCardProps) {
                     key={col.id}
                     title={col.title}
                     value={typeof v === 'number' ? v : null}
+                    showZero={col.showZero}
                   />
                 );
               })}

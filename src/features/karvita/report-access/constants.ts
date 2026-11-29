@@ -81,7 +81,7 @@ export const REPORT_ACCESS_EXTRA: Readonly<
   mentor_teacher: ['attendance'],
   supervisor_professor: ['schools'],
   school_principal: ['teachers'],
-  regional_edu_admin: ['attendance', 'faculties'],
+  regional_edu_admin: ['attendance'],
   faculty_role: ['teachers', 'principals', 'schools'],
   provincial_university: [
     'school-performance',

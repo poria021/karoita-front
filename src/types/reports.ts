@@ -61,6 +61,8 @@ export type ReportColumnDef = {
   sortKey?: string;
   nosort?: boolean;
   secondaryKey?: string;
+  /** برای ستون `percent`: مقدار ۰ هم «۰٪» نمایش داده شود (نه «—»). */
+  showZero?: boolean;
 };
 
 export type ReportRow = {
