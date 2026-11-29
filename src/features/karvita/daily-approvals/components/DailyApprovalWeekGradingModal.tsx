@@ -296,24 +296,6 @@ export function DailyApprovalWeekGradingModal({
               disabled={modal.disabled}
               className="min-w-0 space-y-kv-group border-0 p-0"
             >
-              {observerReportBlocked ? (
-                <KvAlert
-                  variant="error"
-                  title="شما مجوز دسترسی به این گزارش را ندارید"
-                  description={
-                    role === 'school_principal'
-                      ? 'تا وقتی استاد راهنما دسترسی را فعال نکند، ثبت ارزیابی توصیفی ممکن نیست؛ فقط می‌توانید حضور کارورز و بازدید استاد را تأیید کنید.'
-                      : 'تا وقتی استاد راهنما دسترسی را فعال نکند، امکان ثبت ارزیابی برای این گزارش وجود ندارد.'
-                  }
-                />
-              ) : null}
-
-              <DailyApprovalWeekReportReadonly week={effectiveWeek} />
-
-              {role !== 'school_principal' ? (
-                <DailyApprovalPresenceStatus week={effectiveWeek} />
-              ) : null}
-
               {/* بازخورد استاد همیشه اینجا نمایش داده می‌شود — DailyApprovalSupervisorGradingFields
                   آن را (چون فیلد قابل‌ویرایش خودِ استاد است) دوباره نشان نمی‌دهد.
                   بازخورد معلم/مدیر فقط برای بازبین‌های غیرِ استاد اینجا می‌آید — برای استاد
@@ -343,6 +325,24 @@ export function DailyApprovalWeekGradingModal({
                   rating={effectiveWeek.feedback.principalRating}
                   at={effectiveWeek.feedback.principalAt}
                 />
+              ) : null}
+
+              {observerReportBlocked ? (
+                <KvAlert
+                  variant="error"
+                  title="شما مجوز دسترسی به این گزارش را ندارید"
+                  description={
+                    role === 'school_principal'
+                      ? 'تا وقتی استاد راهنما دسترسی را فعال نکند، ثبت ارزیابی توصیفی ممکن نیست؛ فقط می‌توانید حضور کارورز و بازدید استاد را تأیید کنید.'
+                      : 'تا وقتی استاد راهنما دسترسی را فعال نکند، امکان ثبت ارزیابی برای این گزارش وجود ندارد.'
+                  }
+                />
+              ) : null}
+
+              <DailyApprovalWeekReportReadonly week={effectiveWeek} />
+
+              {role !== 'school_principal' ? (
+                <DailyApprovalPresenceStatus week={effectiveWeek} />
               ) : null}
 
               {role === 'supervisor_professor' ? (
