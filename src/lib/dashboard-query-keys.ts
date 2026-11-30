@@ -33,6 +33,12 @@ export const DASHBOARD_QUERY = {
    */
   lessonAverageScores: (role: string, semesterId = '', structure = '') =>
     ['reports', 'lessons', 'average-scores', role, semesterId, structure] as const,
+  /**
+   * `GET /reports/learners/average-score` — باکس نمرات (فراگیران / مدرسه / منطقه /
+   * دانشکده / استان). `semesterId`/`structure` خالی = همهٔ نیم‌سال‌ها.
+   */
+  learnerAverageScore: (role: string, semesterId = '', structure = '') =>
+    ['reports', 'learners', 'average-score', role, semesterId, structure] as const,
   /** `GET /reports/lessons/pending-reviews` — کارت‌های «در انتظار بررسی». */
   lessonPendingReviews: (role: string, semesterId = '', structure = '') =>
     ['reports', 'lessons', 'pending-reviews', role, semesterId, structure] as const,
@@ -119,6 +125,9 @@ export function invalidateAcademicTermConsumers(
       queryKey: DASHBOARD_QUERY.passingScoreThreshold,
     }),
     queryClient.invalidateQueries({ queryKey: ['reports', 'lessons'] }),
+    queryClient.invalidateQueries({
+      queryKey: ['reports', 'learners', 'average-score'],
+    }),
   ]).then(() => undefined);
 }
 
