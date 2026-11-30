@@ -16,6 +16,12 @@ import {
   listRealCapacityTerms,
 } from '@/services/organizational-capacities/real/real-organizational-capacities';
 import { nestStructureForCapacityKind } from '@/services/organizational-capacities/real/real-organizational-capacities-mappers';
+import { loadAllSemesters } from '@/features/karvita/dashboard/hooks/useCurrentTerms';
+import {
+  pickCurrentSemester,
+  semesterKind,
+  type CurrentTermKind,
+} from '@/features/karvita/dashboard/lib/current-terms';
 import { getRealAcademicSettings } from '@/services/syllabus-config/real/real-syllabus-reads';
 import {
   isAdvisorRejectionSuperseded,
@@ -62,6 +68,62 @@ function shouldSkipOpenCourseSelection(): boolean {
   return role !== 'student' && role !== 'skill_learner';
 }
 
+const STAFF_SEMESTERS_TTL_MS = 30_000;
+let staffSemestersCache: {
+  at: number;
+  promise: ReturnType<typeof loadAllSemesters>;
+} | null = null;
+
+/**
+ * `GET /admin/semester` را چند ثانیه کش می‌کند؛ میز کار چند بار listTerms می‌زند و
+ * وقتی مسیر برای نقش بسته باشد `loadAllSemesters` چند درخواست جایگزین هم می‌زند.
+ */
+function loadStaffSemesters(): ReturnType<typeof loadAllSemesters> {
+  const now = Date.now();
+  if (staffSemestersCache && now - staffSemestersCache.at < STAFF_SEMESTERS_TTL_MS) {
+    return staffSemestersCache.promise;
+  }
+  const promise = loadAllSemesters();
+  staffSemestersCache = { at: now, promise };
+  // شکست کش نمی‌شود تا درخواست بعدی دوباره امتحان کند.
+  promise.catch(() => {
+    if (staffSemestersCache?.promise === promise) staffSemestersCache = null;
+  });
+  return promise;
+}
+
+/**
+ * نقش‌های غیر فراگیر به `open-course-selection` دسترسی ندارند؛ نیم‌سال باز را از
+ * `GET /admin/semester` و با همان قاعدهٔ «نیم‌سال جاری» میز کار (`pickCurrentSemester`:
+ * اول کلاس‌های در جریان، بعد انتخاب واحد باز) پیدا می‌کنیم و بقیه را `ended` می‌گذاریم.
+ * اگر فهرست نیامد یا پاسخ هیچ گیتی (`startClasses`/`courseSelection`) نداشت، وضعیت
+ * نامعلوم است و `ended` ست نمی‌شود (پیش‌فرض صفحه همان جدیدترین ترم می‌ماند).
+ */
+async function flagOpenTermForStaff(
+  kind: ListDailyApprovalsInput['kind'],
+  terms: DailyApprovalTermOption[]
+): Promise<DailyApprovalTermOption[]> {
+  const semesters = await loadStaffSemesters().catch(() => undefined);
+  if (!semesters) return terms;
+
+  const termKind: CurrentTermKind =
+    nestStructureForCapacityKind(kind) === 'podmani' ? 'podmani' : 'semester';
+  const gatesKnown = semesters.some(
+    (item) =>
+      semesterKind(item) === termKind &&
+      (typeof item.startClasses === 'boolean' ||
+        typeof item.courseSelection === 'boolean')
+  );
+  if (!gatesKnown) return terms;
+
+  const current = pickCurrentSemester(semesters, termKind);
+  const currentId = current ? current.id || current._id : undefined;
+  return terms.map((term) => ({
+    ...term,
+    ended: !currentId || term.id !== currentId,
+  }));
+}
+
 /**
  * فهرست نیم‌سال‌ها برای سلکت‌باکس استاد/معلم/مدیر مدرسه — همان منطق صفحهٔ گزارش‌نویسی
  * دانشجو: نیم‌سالِ باز از `GET /student-enrollments/open-course-selection` گرفته می‌شود و
@@ -69,14 +131,15 @@ function shouldSkipOpenCourseSelection(): boolean {
  * `real-enrollment-reads.ts`). اگر درخواست خطا بدهد یا ساختار نیم‌سالِ باز با نوع این
  * ماژول (کارورزی/کارآموزی) نخواند، وضعیت نامعلوم است و `ended` ست نمی‌شود.
  *
- * نقش‌های غیر فراگیر اصلاً open را صدا نمی‌زنند.
+ * نقش‌های غیر فراگیر (استاد/معلم/مدیر) `open-course-selection` را صدا نمی‌زنند؛
+ * نیم‌سال باز آن‌ها از `flagOpenTermForStaff` می‌آید.
  */
 export async function listRealDailyApprovalTerms(
   kind: ListDailyApprovalsInput['kind']
 ): Promise<DailyApprovalTermOption[]> {
   // جدیدترین نیم‌سال اول — همهٔ نقش‌ها (و پیش‌فرض صفحه) به همین ترتیب تکیه می‌کنند.
   const terms = await listRealCapacityTerms(kind);
-  if (shouldSkipOpenCourseSelection()) return terms;
+  if (shouldSkipOpenCourseSelection()) return flagOpenTermForStaff(kind, terms);
 
   const open = await studentEnrollmentsApi
     .getOpenCourseSelection()
