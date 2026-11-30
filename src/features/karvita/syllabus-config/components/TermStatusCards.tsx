@@ -17,6 +17,7 @@ import type { AcademicTerm, AcademicTermType } from '@/types/syllabus-config';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { faIcons } from '@/utils/iconMap';
 import { toPersianDigits } from '@/utils/persianDigits';
+import { sortTermsNewestFirst } from '@/utils/sortTermsNewestFirst';
 
 import {
   COURSE_OFFERING_AUDIENCE_TABS,
@@ -148,7 +149,7 @@ export function TermSemesterCard({
             onValueChange={onSelectTerm}
             placeholder="انتخاب ترم"
           >
-            {terms.map((term) => (
+            {sortTermsNewestFirst(terms, (term) => term.title).map((term) => (
               <KvSelectItem key={term.id} value={term.id}>
                 {formatTermOptionLabel(term.title)}
               </KvSelectItem>

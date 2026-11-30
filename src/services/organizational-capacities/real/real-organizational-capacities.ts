@@ -40,7 +40,8 @@ async function listSemesterBundles(
     const parsed = parseNestSemesterBundle(item);
     if (parsed) bundles.push(parsed);
   }
-  return bundles;
+  // جدیدترین نیم‌سال اول؛ به ترتیب پاسخ semesters_all نمی‌شود تکیه کرد.
+  return sortSemesterBundlesNewestFirst(bundles);
 }
 
 function termsFromBundles(
@@ -93,13 +94,9 @@ async function resolveCatalog(
 }
 
 export async function listRealCapacityTerms(
-  kind: OrganizationalCapacityKind,
-  options?: { newestFirst?: boolean }
+  kind: OrganizationalCapacityKind
 ): Promise<Array<{ id: string; title: string }>> {
-  const bundles = await listSemesterBundles(kind);
-  return termsFromBundles(
-    options?.newestFirst ? sortSemesterBundlesNewestFirst(bundles) : bundles
-  );
+  return termsFromBundles(await listSemesterBundles(kind));
 }
 
 export async function listRealCapacityCourses(

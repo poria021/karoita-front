@@ -75,7 +75,7 @@ export async function listRealDailyApprovalTerms(
   kind: ListDailyApprovalsInput['kind']
 ): Promise<DailyApprovalTermOption[]> {
   // جدیدترین نیم‌سال اول — همهٔ نقش‌ها (و پیش‌فرض صفحه) به همین ترتیب تکیه می‌کنند.
-  const terms = await listRealCapacityTerms(kind, { newestFirst: true });
+  const terms = await listRealCapacityTerms(kind);
   if (shouldSkipOpenCourseSelection()) return terms;
 
   const open = await studentEnrollmentsApi

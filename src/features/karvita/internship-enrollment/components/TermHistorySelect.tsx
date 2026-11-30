@@ -9,6 +9,7 @@ import {
 } from '@/components/shared/fields/KvSelect';
 import type { InternshipEnrollmentTermHistoryEntry } from '@/types/internship-enrollment';
 import { toPersianDigits } from '@/utils/persianDigits';
+import { sortTermsNewestFirst } from '@/utils/sortTermsNewestFirst';
 
 function termStatusSuffix(term: InternshipEnrollmentTermHistoryEntry): string {
   if (term.status === 'dropped') return ' (حذف‌شده)';
@@ -45,7 +46,7 @@ export function TermHistorySelect({
           <KvSelectValue placeholder="نیم‌سال تحصیلی" />
         </KvSelectTrigger>
         <KvSelectContent>
-          {termHistory.map((term) => (
+          {sortTermsNewestFirst(termHistory, (term) => term.termTitle).map((term) => (
             <KvSelectItem key={term.termId} value={term.termId}>
               {toPersianDigits(term.termTitle)}
               {termStatusSuffix(term)}

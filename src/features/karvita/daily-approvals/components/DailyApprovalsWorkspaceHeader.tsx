@@ -10,6 +10,7 @@ import {
   KvSelectValue,
 } from '@/components/shared/fields/KvSelect';
 import { formatTermOptionLabel } from '@/features/karvita/syllabus-config/constants';
+import { sortTermsNewestFirst } from '@/utils/sortTermsNewestFirst';
 import {
   IS_REAL_MODE_STUB_ACTIVE,
   RealModeStubTooltip,
@@ -67,7 +68,7 @@ export function DailyApprovalsWorkspaceHeader({
                       <KvSelectValue placeholder="نیم‌سال تحصیلی" />
                     </KvSelectTrigger>
                     <KvSelectContent>
-                      {terms.map((term) => (
+                      {sortTermsNewestFirst(terms, (term) => term.title).map((term) => (
                         <KvSelectItem key={term.id} value={term.id}>
                           {formatTermOptionLabel(term.title)}
                           {term.ended ? ' (پایان‌یافته)' : ''}
