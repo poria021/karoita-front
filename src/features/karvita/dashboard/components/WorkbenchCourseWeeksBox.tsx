@@ -35,8 +35,6 @@ export function WorkbenchCourseWeeksBox({
   className,
   style,
 }: WorkbenchCourseWeeksBoxProps) {
-  const maxWeeks = rows.reduce((max, row) => Math.max(max, row.weeks.length), 0);
-
   return (
     <aside
       aria-label="وضعیت هفته‌ها و نمرهٔ نهایی دروس"
@@ -79,12 +77,7 @@ export function WorkbenchCourseWeeksBox({
                     {row.courseTitle}
                   </span>
 
-                  <span
-                    className="grid gap-1"
-                    style={{
-                      gridTemplateColumns: `repeat(${maxWeeks}, minmax(0, 1fr))`,
-                    }}
-                  >
+                  <span className="flex min-w-0 flex-wrap items-center gap-1">
                     {row.weeks.map((week) => {
                       const visual = getWeekVisual(week.status);
                       const scoreText =
@@ -96,7 +89,7 @@ export function WorkbenchCourseWeeksBox({
                           key={week.weekNumber}
                           title={`${week.title} — ${visual.label}${scoreText}`}
                           className={cn(
-                            'aspect-square w-full rounded-[0.3rem] border',
+                            'h-5 w-8 shrink-0 rounded-[0.25rem] border',
                             visual.className
                           )}
                         />
