@@ -45,11 +45,13 @@ export function SecurityChangePasswordFlow({
             error={changeForm.formState.errors.oldPassword?.message}
             {...changeForm.register('oldPassword')}
           />
-          <SecurityPasswordPairFields
-            form={changeForm}
-            disabled={isDisabled}
-            confirmLabel="تکرار رمز عبور جدید"
-          />
+          <div className="rounded-kv-control border border-kv-border-muted p-kv-group">
+            <SecurityPasswordPairFields
+              form={changeForm}
+              disabled={isDisabled}
+              confirmLabel="تکرار رمز عبور جدید"
+            />
+          </div>
           <div className="flex flex-col gap-kv-pair sm:flex-row sm:items-center sm:justify-between">
             {forgotPassword && (
               <KvButton
