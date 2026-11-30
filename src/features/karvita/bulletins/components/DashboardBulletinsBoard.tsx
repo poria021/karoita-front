@@ -300,7 +300,12 @@ function WorkbenchBoardCell({
       );
     }
     case 'materials':
-      return <MaterialsCell className={cellClass} style={cellStyle} />;
+      return (
+        <MaterialsCell
+          className={cn(cellClass, 'wb-materials-box')}
+          style={cellStyle}
+        />
+      );
     case 'senior_queue':
       // ردیف دوم: چهار ستون؛ ارتفاعش از ردیف (هم‌قدِ دونات) می‌آید نه از محتوای خودش.
       return (

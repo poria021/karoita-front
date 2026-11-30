@@ -1316,8 +1316,8 @@ input[readonly]:-webkit-autofill {
     max-height: 11.5rem !important;
   }
 
-  /* مواد درسی (سومین سلول میز کار فراگیر): همان ارتفاع قبلی. */
-  .wb-learner-stack > :nth-child(3):not(.wb-announcements-box) {
+  /* مواد درسی (باکس جزوه‌ها): همان ارتفاع قبلی. با کلاس خودش هدف می‌شود، نه با ترتیب DOM؛ تبلیغ بعد از اطلاعیه‌ها می‌آید و سومین سلول است. */
+  .wb-learner-stack > .wb-materials-box {
     height: 20rem !important;
     min-height: 20rem !important;
   }
