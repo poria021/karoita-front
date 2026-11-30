@@ -23,8 +23,20 @@ export type WorkbenchStudentGradesCardProps = {
   compact?: boolean;
 };
 
+/** عنوان باکس بر اساس نقش پنل. */
+const ROLE_TITLES: Partial<Record<UserRole, string>> = {
+  supervisor_professor: 'نمره استاد',
+  mentor_teacher: 'نمره معلم',
+  school_principal: 'نمره مدرسه',
+  regional_edu_admin: 'نمره منطقه',
+  faculty_role: 'نمره دانشکده',
+  provincial_university: 'نمره دانشگاه',
+};
+
+const FALLBACK_TITLE = 'نمرات فراگیران';
+
 /**
- * کارت نمرات میز کار (عنوان بر اساس سطح پنل: فراگیران / مدرسه / دانشکده / منطقه / استان):
+ * کارت نمرات میز کار (عنوان بر اساس نقش: استاد / معلم / مدرسه / منطقه / دانشکده / دانشگاه):
  * یک عدد — میانگین نمرهٔ نهایی (از ۲۰) فراگیرانِ همان محدوده در ترم جاری —
  * از `GET /reports/learners/average-score`؛ محدوده را سرور از نقش کاربر می‌گیرد.
  */
@@ -38,18 +50,7 @@ export function WorkbenchStudentGradesCard({
     useDashboardLearnerAverageScore(role);
   const { averageScore, learnerCount } = summary;
   const isEmpty = isError || (!isLoading && averageScore === null);
-  const title =
-    role === 'school_principal'
-      ? 'نمره مدرسه'
-      : role === 'supervisor_professor'
-        ? 'نمره استاد راهنما'
-        : role === 'faculty_role'
-          ? 'نمره دانشکده'
-          : role === 'regional_edu_admin'
-            ? 'نمره منطقه'
-            : role === 'provincial_university'
-              ? 'نمره استان'
-              : 'نمرات فراگیران';
+  const title = ROLE_TITLES[role] ?? FALLBACK_TITLE;
 
   return (
     <section
@@ -72,7 +73,7 @@ export function WorkbenchStudentGradesCard({
           {title}
         </KvTypography>
         <KvTypography variant="caption" tone="muted" as="p">
-          بر اساس نمرهٔ نهایی
+          بر اساس میانگین نمرات فراگیران
         </KvTypography>
       </header>
 
