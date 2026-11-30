@@ -37,8 +37,10 @@ export type DashboardCourseAveragesChartProps = LessonReportFilter & {
 /**
  * «میانگین نمرهٔ دروس» — داده از `GET /reports/lessons/average-scores`
  * (معلم راهنما، مدیر مدرسه، استاد راهنما). هر آیتم یک میله است:
- * `title` روی محور، `averageScore` ارتفاع میله؛ `null` یعنی هنوز نمرهٔ پایانی
- * ثبت نشده و میله خالی و بدون عدد می‌ماند. `data` خالی = نمودار خالی.
+ * `title` روی محور، `averageScore` ارتفاع میله (از ۲۰)؛ میانگین بر پایهٔ نمرهٔ جاری
+ * فراگیران حساب می‌شود و در طول ترم با ثبت هر نمره به‌روز می‌شود.
+ * `null` یعنی در آن درس هنوز هیچ نمره‌ای ثبت نشده و میله خالی و بدون عدد می‌ماند.
+ * اگر `data` خالی باشد یا همهٔ درس‌ها `null` باشند، به‌جای نمودار، حالت خالی نشان داده می‌شود.
  * `semesterId` / `structure` اختیاری‌اند؛ با تغییرشان همان درخواست دوباره زده می‌شود.
  * نمودار را همان `ReportCompareCharts` (نمودار صفحهٔ مقایسه) می‌کشد.
  */
@@ -68,14 +70,18 @@ export function DashboardCourseAveragesChart({
           metrics,
           info:
             course.averageScore === null
-              ? [{ label: 'میانگین', value: 'نمرهٔ پایانی ثبت نشده' }]
+              ? [{ label: 'میانگین', value: 'هنوز نمره‌ای ثبت نشده' }]
               : [],
         };
       }),
     [courses]
   );
 
-  if (isLoading || isError || courses.length === 0) {
+  // درس هست ولی هیچ‌کدام میانگین عددی ندارند → نمودار فقط میله‌های خالی می‌کشد؛
+  // در این حالت باید حالت خالی نشان داد، نه نمودار بی‌محتوا.
+  const hasScores = courses.some((course) => course.averageScore !== null);
+
+  if (isLoading || isError || !hasScores) {
     return (
       <div className={className} style={style}>
         <KvCard
@@ -98,7 +104,9 @@ export function DashboardCourseAveragesChart({
               title={
                 isError
                   ? workbenchErrorText(isForbidden, 'میانگین نمرهٔ دروس فعلاً در دسترس نیست؛ کمی بعد دوباره تلاش کنید.')
-                  : 'هنوز درسی برای نمایش میانگین نمره وجود ندارد.'
+                  : courses.length === 0
+                    ? 'هنوز درسی برای نمایش میانگین نمره وجود ندارد.'
+                    : 'هنوز برای دروس نمره‌ای ثبت نشده است.'
               }
               className="min-h-[240px] py-kv-pair"
             />
