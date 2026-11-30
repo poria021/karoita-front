@@ -13,7 +13,6 @@ import { QUERY_STALE_MS } from '@/lib/query-stale';
 import { CourseMaterialsService } from '@/services/course-materials.service';
 import type { InternshipCourseKind } from '@/types/internship-enrollment';
 import { faIcons } from '@/utils/iconMap';
-import { toPersianDigits } from '@/utils/persianDigits';
 
 import {
   CourseMaterialFormModal,
@@ -90,23 +89,6 @@ export function CourseMaterialsManagePanel({
           >
             بازگشت
           </KvButton>
-          <span
-            className="hidden h-5 w-px bg-kv-border-muted sm:inline"
-            aria-hidden
-          />
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-kv-control bg-kv-brand-soft text-kv-brand">
-            <FaIcon icon={faIcons.folderOpen} size="sm" />
-          </span>
-          <div className="min-w-0">
-            <KvTypography variant="subtitle" as="h2">
-              جزوه و فایل درس
-            </KvTypography>
-            {!managed.isError && rows.length > 0 ? (
-              <KvTypography variant="caption" tone="muted" as="p">
-                {toPersianDigits(String(rows.length))} فایل بارگذاری‌شده
-              </KvTypography>
-            ) : null}
-          </div>
         </div>
         <KvButton
           type="button"
