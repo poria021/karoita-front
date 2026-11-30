@@ -474,7 +474,24 @@ describe('workbenchLayoutForRole', () => {
       workbenchLayoutOptionsForRole('school_principal')
     );
     expect(workbenchSlotById(slots, 'teacher_count')).toBeUndefined();
-    expect(workbenchSlotById(slots, 'learner_counts')).toBeDefined();
+    // با تبلیغ، «معلمان/فراگیران» داخل سلول تبلیغ، زیر کارت نمرهٔ مدرسه‌اند (اسلات جدا ندارند).
+    expect(workbenchSlotById(slots, 'learner_counts')).toBeUndefined();
+    expect(workbenchSlotById(slots, 'ad')?.includes).toEqual([
+      'student_grades_card',
+      'learner_counts',
+    ]);
+  });
+
+  it('mentor teacher: the learner counts box sits under the grades card inside the ad cell', () => {
+    const slots = workbenchLayoutForRole(
+      'mentor_teacher',
+      workbenchLayoutOptionsForRole('mentor_teacher')
+    );
+    expect(workbenchSlotById(slots, 'learner_counts')).toBeUndefined();
+    expect(workbenchSlotById(slots, 'ad')?.includes).toEqual([
+      'student_grades_card',
+      'learner_counts',
+    ]);
   });
 
   it('adds the course averages box beside the announcements only when asked for', () => {
