@@ -108,7 +108,7 @@ function BulletinsHubContent() {
         <BulletinsInboxPanels showNotifications={showNotificationsBeside} />
       ) : null}
       {page.tab === 'notifications' ? (
-        <BulletinsNotificationsPanel defaultOpen />
+        <BulletinsNotificationsPanel />
       ) : null}
     </div>
   );

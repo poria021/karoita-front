@@ -16,17 +16,10 @@ import { faIcons } from '@/utils/iconMap';
 import { isNearScrollEnd } from '../hooks/useProgressiveListWindow';
 import { HubInboxBox } from './HubInboxBox';
 
-type BulletinsNotificationsPanelProps = {
-  /** وقتی تب جداست پیش‌فرض باز؛ کنار دریافتی روی موبایل معمولاً بسته. */
-  defaultOpen?: boolean;
-};
-
 /**
  * باکس اعلان‌های سیستم — بولت برای خوانده‌نشده + دکمهٔ «خواندم».
  */
-export function BulletinsNotificationsPanel({
-  defaultOpen = false,
-}: BulletinsNotificationsPanelProps) {
+export function BulletinsNotificationsPanel() {
   const userId = useUserStore((state) => state.activeUser?.id);
   const notifications = useNotificationsStore((state) => state.notifications);
   const hasNextPage = useNotificationsStore((state) => state.hasNextPage);
@@ -62,7 +55,6 @@ export function BulletinsNotificationsPanel({
       titleId="bulletins-notifications-title"
       title="اعلان‌های سیستم"
       count={notifications.length}
-      defaultOpen={defaultOpen}
       icon={<FaIcon icon={faIcons.circleInfo} size="sm" />}
     >
       {errorMessage ? (

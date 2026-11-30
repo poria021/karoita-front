@@ -55,7 +55,6 @@ export function BulletinsReceivedPanel() {
       titleId="bulletins-received-title"
       title="اطلاعیه‌های دریافتی"
       count={total}
-      defaultOpen
       icon={<FaIcon icon={faIcons.bell} size="sm" />}
     >
       {error ? (
