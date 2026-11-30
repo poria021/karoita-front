@@ -80,13 +80,7 @@ export function CourseMaterialsLearnerPanel({
             className="hidden h-5 w-px bg-kv-border-muted sm:inline"
             aria-hidden
           />
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-kv-control bg-kv-brand-soft text-kv-brand">
-            <FaIcon icon={faIcons.folderOpen} size="sm" />
-          </span>
           <div className="min-w-0">
-            <KvTypography variant="subtitle" as="h2">
-              صندوق جزوات و فایل‌های درس
-            </KvTypography>
             {!query.isError && rows.length > 0 ? (
               <KvTypography variant="caption" tone="muted" as="p">
                 {toPersianDigits(String(rows.length))} فایل بارگذاری‌شده
