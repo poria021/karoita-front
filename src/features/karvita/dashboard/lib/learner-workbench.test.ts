@@ -308,7 +308,7 @@ describe('learner-workbench helpers', () => {
       expect(rows[0]?.weeks.map((cell) => cell.score)).toEqual([88, null, null]);
     });
 
-    it('includes courses from previous terms, sorted by level', () => {
+    it('excludes courses from previous terms and sorts the open-term ones by level', () => {
       const rows = buildLearnerCourseWeekRows([
         snap(3, 'S5_term_active', { ...baseEnrollment, enrollmentId: 'e3' }),
         {
@@ -330,12 +330,8 @@ describe('learner-workbench helpers', () => {
         snap(2, 'S4_registered_waiting', { ...baseEnrollment, enrollmentId: 'e2' }),
       ]);
 
-      expect(rows.map((row) => row.id)).toEqual([
-        'internship-1',
-        'internship-2',
-        'internship-3',
-      ]);
-      expect(rows[0]?.finalGrade).toBe(14);
+      // درس سطح ۱ از ترم قبل (`term-old`) است و نباید بیاید؛ فقط نیم‌سال باز.
+      expect(rows.map((row) => row.id)).toEqual(['internship-2', 'internship-3']);
     });
 
     it('skips dropped enrollments and levels without enrollment', () => {

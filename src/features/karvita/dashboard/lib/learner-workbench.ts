@@ -494,17 +494,16 @@ export type LearnerCourseWeekRow = {
 };
 
 /**
- * یک ردیف برای هر درسی که فراگیر برداشته (به‌جز انصرافی‌ها): خانه‌های هفته‌ها
- * + نمرهٔ نهایی درس. رنگ هر خانه از `getWeekVisual` ماژول گزارش‌نویسی می‌آید.
+ * یک ردیف برای هر درسی که فراگیر در «نیم‌سال باز» برداشته: خانه‌های هفته‌ها
+ * + نمرهٔ نهایی درس. انصرافی‌ها و سابقهٔ ترم‌های قبل نمی‌آیند (همان قاعدهٔ
+ * `isOpenTermEnrollment` باکس‌های دیگر میز کار). رنگ هر خانه از `getWeekVisual`
+ * ماژول گزارش‌نویسی می‌آید.
  */
 export function buildLearnerCourseWeekRows(
   snapshots: readonly LearnerLevelSnapshot[]
 ): LearnerCourseWeekRow[] {
   return [...snapshots]
-    .filter((snapshot) => {
-      const enrollment = snapshot.state.enrollment;
-      return Boolean(enrollment) && enrollment!.status !== 'dropped';
-    })
+    .filter(isOpenTermEnrollment)
     .sort((a, b) => a.level - b.level)
     .map((snapshot) => {
       const course = buildLearnerActiveCourse(snapshot);
