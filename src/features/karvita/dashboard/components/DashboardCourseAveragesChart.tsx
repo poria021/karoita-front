@@ -2,11 +2,11 @@
 
 import { useMemo, type CSSProperties } from 'react';
 
-import { KvCard } from '@/components/shared/KvCard';
 import { KvEmptyState } from '@/components/shared/KvEmptyState';
 import { KvTypography } from '@/components/shared/KvTypography';
-import { Spinner } from '@/components/ui/spinner';
 import { ReportCompareCharts } from '@/features/karvita/reports/components/ReportCompareCharts';
+import { cn } from '@/lib/utils';
+import { workbenchBoxToneClass } from '@/lib/workbench-grid';
 import type { LessonReportFilter } from '@/services/reports/real/lesson-reports.api';
 import type { UserRole } from '@/types/auth';
 import type { ReportCompareItem } from '@/types/reports';
@@ -17,7 +17,8 @@ import {
   COURSE_BAR_BASE_COLOR,
   COURSE_GRADE_MAX,
 } from '../lib/course-grade-averages';
-import { workbenchErrorText } from './WorkbenchUnavailableNote';
+import { WorkbenchBoxBusy } from './WorkbenchBoxBusy';
+import { WorkbenchUnavailableNote } from './WorkbenchUnavailableNote';
 
 const METRIC_KEY = 'average';
 const Y_TICKS = [0, 5, 10, 15, 20];
@@ -82,36 +83,45 @@ export function DashboardCourseAveragesChart({
   const hasScores = courses.some((course) => course.averageScore !== null);
 
   if (isLoading || isError || !hasScores) {
+    // همان الگوی باکس‌های میز کار: حالت خالی/خطا = حاشیهٔ خط‌چین؛ در حال بارگذاری = باکس عادی.
+    const isEmpty = !isLoading;
     return (
       <div className={className} style={style}>
-        <KvCard
-          padding="md"
-          className="flex h-full flex-col gap-kv-group rounded-kv-shell border-kv-border/70 shadow-none"
+        <section
+          aria-labelledby="dashboard-course-averages-title"
+          className={cn(
+            'relative flex h-full min-h-[18rem] min-w-0 flex-1 flex-col gap-kv-pair overflow-hidden rounded-kv-shell border px-kv-group py-kv-group',
+            workbenchBoxToneClass(isEmpty)
+          )}
         >
-          <KvTypography as="h3" variant="subtitle">
-            میانگین نمرهٔ دروس
-          </KvTypography>
-          {isLoading ? (
-            <div
-              role="status"
-              aria-label="در حال بارگذاری میانگین نمرهٔ دروس"
-              className="flex min-h-[240px] flex-1 items-center justify-center"
+          <header className="flex shrink-0 flex-col">
+            <KvTypography
+              variant="subtitle"
+              as="h3"
+              id="dashboard-course-averages-title"
+              className="min-w-0 truncate"
             >
-              <Spinner className="size-4 text-kv-brand" aria-hidden="true" />
-            </div>
+              میانگین نمرهٔ دروس
+            </KvTypography>
+          </header>
+          {isLoading ? (
+            <WorkbenchBoxBusy
+              label="در حال بارگذاری میانگین نمرهٔ دروس"
+              className="min-h-0"
+            />
+          ) : isError ? (
+            <WorkbenchUnavailableNote forbidden={isForbidden} />
           ) : (
             <KvEmptyState
               title={
-                isError
-                  ? workbenchErrorText(isForbidden, 'میانگین نمرهٔ دروس فعلاً در دسترس نیست؛ کمی بعد دوباره تلاش کنید.')
-                  : courses.length === 0
-                    ? 'هنوز درسی برای نمایش میانگین نمره وجود ندارد.'
-                    : 'هنوز برای دروس نمره‌ای ثبت نشده است.'
+                courses.length === 0
+                  ? 'هنوز درسی برای نمایش میانگین نمره وجود ندارد.'
+                  : 'هنوز برای دروس نمره‌ای ثبت نشده است.'
               }
-              className="min-h-[240px] py-kv-pair"
+              className="min-h-0 flex-1"
             />
           )}
-        </KvCard>
+        </section>
       </div>
     );
   }
