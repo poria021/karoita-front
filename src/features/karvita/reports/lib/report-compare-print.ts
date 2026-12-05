@@ -23,7 +23,7 @@ export const REPORT_COMPARE_PRINT_OPTIONS: readonly {
 ];
 
 /**
- * دکمهٔ «پرینت» در گزارش‌های مقایسه‌ای فعلاً برای همه مخفی است. منطق چاپ (گزینه‌ها، شیت چاپ)
- * دست‌نخورده مانده؛ برای برگرداندن دکمه این مقدار را true کن.
+ * نمایش دکمهٔ «پرینت» در گزارش‌های مقایسه‌ای.
+ * برای مخفی کردن دکمه این مقدار را false کن؛ منطق چاپ (گزینه‌ها، شیت چاپ) دست‌نخورده می‌ماند.
  */
-export const REPORT_COMPARE_PRINT_ENABLED = false;
+export const REPORT_COMPARE_PRINT_ENABLED = true;
