@@ -147,7 +147,7 @@ describe('bulletin-rules', () => {
       validateBulletinInput(input({ kind: 'advertisement' }), 'faculty_role')
     ).toMatch(/تبلیغ/);
     expect(
-      validateBulletinInput(input({ audienceRoles: ['school_principal'] }), 'faculty_role')
+      validateBulletinInput(input({ audienceRoles: ['regional_edu_admin'] }), 'faculty_role')
     ).toMatch(/زیرمجموعه/);
     expect(validateBulletinInput(input({ audienceRoles: [] }), 'faculty_role')).toMatch(
       /مخاطب/
@@ -174,6 +174,8 @@ describe('bulletin-rules', () => {
     ).toBeNull();
     expect(audienceRolesFor('faculty_role', 'announcement')).toEqual([
       'supervisor_professor',
+      'school_principal',
+      'mentor_teacher',
       'student',
       'skill_learner',
     ]);
@@ -182,6 +184,7 @@ describe('bulletin-rules', () => {
       'skill_learner',
     ]);
     expect(audienceRolesFor('school_principal', 'announcement')).toEqual([
+      'mentor_teacher',
       'student',
       'skill_learner',
     ]);
