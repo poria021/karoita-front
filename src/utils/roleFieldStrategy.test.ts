@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  isOptionalOrganizationField,
   orgAccountRequiresCity,
   orgAccountRequiresCollege,
   orgAccountRequiresDistrict,
@@ -22,5 +23,18 @@ describe('orgAccountRequires*', () => {
 
     expect(orgAccountRequiresProvince('central_organization')).toBe(false);
     expect(orgAccountRequiresProvince('')).toBe(false);
+  });
+});
+
+describe('isOptionalOrganizationField', () => {
+  it('treats district as optional for regional_edu_admin, mentor_teacher and school_principal', () => {
+    expect(isOptionalOrganizationField('regional_edu_admin', 'district')).toBe(true);
+    expect(isOptionalOrganizationField('mentor_teacher', 'district')).toBe(true);
+    expect(isOptionalOrganizationField('school_principal', 'district')).toBe(true);
+  });
+
+  it('keeps province and city required for regional_edu_admin', () => {
+    expect(isOptionalOrganizationField('regional_edu_admin', 'province')).toBe(false);
+    expect(isOptionalOrganizationField('regional_edu_admin', 'city')).toBe(false);
   });
 });
