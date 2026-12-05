@@ -72,9 +72,6 @@ const collegeSingleField = requiredOrgStringField(
   'لطفاً دانشکده / پردیس را انتخاب کنید.'
 );
 const majorField = requiredTextField('لطفاً رشته تحصیلی خود را انتخاب کنید.');
-const districtField = requiredOrgArrayField(
-  'لطفاً حداقل یک منطقه آموزشی را انتخاب کنید.'
-);
 const cityField = requiredOrgArrayField(
   'لطفاً حداقل یک شهر تابعه را انتخاب کنید.'
 );
@@ -154,7 +151,7 @@ export const schoolPrincipalProfileSchema = identityNameSchema.extend({
 export const regionalEduAdminProfileSchema = identityNameSchema.extend({
   role: z.literal('regional_edu_admin'),
   province: provinceField,
-  district: districtField,
+  district: optionalOrgArrayField(),
   city: cityField,
 });
 

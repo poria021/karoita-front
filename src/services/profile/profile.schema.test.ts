@@ -38,3 +38,25 @@ describe('createProfileSchema name fields', () => {
     expect(result.success).toBe(false);
   });
 });
+
+describe('createProfileSchema regional_edu_admin', () => {
+  const schema = createProfileSchema('regional_edu_admin');
+
+  const base = {
+    role: 'regional_edu_admin' as const,
+    firstName: 'امیرحسین',
+    lastName: 'کریمی',
+    province: ['تهران'],
+    city: ['تهران'],
+  };
+
+  it('accepts an empty district (optional)', () => {
+    expect(schema.safeParse({ ...base, district: [] }).success).toBe(true);
+    expect(schema.safeParse(base).success).toBe(true);
+  });
+
+  it('still requires province and city', () => {
+    expect(schema.safeParse({ ...base, province: [] }).success).toBe(false);
+    expect(schema.safeParse({ ...base, city: [] }).success).toBe(false);
+  });
+});

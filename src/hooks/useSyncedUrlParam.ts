@@ -62,30 +62,39 @@ export function useSyncedUrlParam<T extends string>({
       return;
     }
     // هنگام hydrate/ناوبری، snapshot ممکن است از URL واقعی عقب باشد.
+    // نوشتن همیشه از query زندهٔ نوار آدرس انجام می‌شود، نه snapshot کهنه؛ وگرنه
+    // پارامترهای دیگر (مثل `?module=` لینک سایدبار در ارزیابی فراگیران) پاک می‌شدند
+    // و صفحه به اولین درس برمی‌گشت.
+    const liveParams =
+      typeof window === 'undefined'
+        ? searchParams
+        : new URLSearchParams(window.location.search);
+    const liveRaw = liveParams.get(name);
     // اگر نوار آدرس همین حالا مقدار مجاز دارد، با fallback (مثلاً tab انتشار)
     // روی ?tab=received بازنویسی نکن.
-    if (typeof window !== 'undefined') {
-      const liveRaw = new URLSearchParams(window.location.search).get(name);
-      if (
-        liveRaw != null &&
-        (allowed as readonly string[]).includes(liveRaw) &&
-        liveRaw !== value
-      ) {
-        return;
-      }
+    if (
+      liveRaw != null &&
+      (allowed as readonly string[]).includes(liveRaw) &&
+      liveRaw !== value
+    ) {
+      return;
     }
-    if (searchParams.get(name) === value) return;
-    replaceShallowHref(hrefWithSearchParam(pathname, searchParams, name, value));
+    if (liveRaw === value) return;
+    replaceShallowHref(hrefWithSearchParam(pathname, liveParams, name, value));
   }, [allowed, name, pathname, searchParams, value]);
 
   const setValue = useCallback(
     (next: T) => {
       if (!(allowed as readonly string[]).includes(next)) return;
-      if (searchParams.get(name) === next) return;
       if (typeof window !== 'undefined' && window.location.pathname !== pathname) {
         return;
       }
-      replaceShallowHref(hrefWithSearchParam(pathname, searchParams, name, next));
+      const liveParams =
+        typeof window === 'undefined'
+          ? searchParams
+          : new URLSearchParams(window.location.search);
+      if (liveParams.get(name) === next) return;
+      replaceShallowHref(hrefWithSearchParam(pathname, liveParams, name, next));
     },
     [allowed, name, pathname, searchParams]
   );

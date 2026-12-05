@@ -88,6 +88,7 @@ export function isOptionalOrganizationField(
   role: UserRole,
   field: OrganizationField
 ): boolean {
+  if (field === 'district' && role === 'regional_edu_admin') return true;
   return (
     (field === 'district' || field === 'school') &&
     (role === 'mentor_teacher' || role === 'school_principal')

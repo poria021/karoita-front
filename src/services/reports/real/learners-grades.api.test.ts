@@ -182,59 +182,14 @@ describe('learners grades filters and table query', () => {
     expect(boxes.province).toEqual({ status: 'absent' });
   });
 
-  it('falls back to field=province when the grades filters response has no provinces', async () => {
-    getJson
-      .mockResolvedValueOnce({
-        educationalDistricts: [{ id: 'd1', title: 'منطقه ۱' }],
-      })
-      .mockResolvedValueOnce({ provinces: [{ id: 'p1', title: 'قم' }] });
-    const boxes = await fetchLearnersFilterBoxes(
-      {},
-      TERM,
-      NEST_LEARNERS_GRADES_PATHS
-    );
-    expect(getJson).toHaveBeenCalledTimes(2);
-    expect(getJson.mock.calls[1]![0]).toBe(
-      'v1/reports/filters/learners_grades'
-    );
-    expect(searchParamsOf(1)).toEqual({
-      field: 'province',
-      structure: 'semester',
-      semesterId: 's1',
-    });
-    expect(boxes.province).toEqual({
-      status: 'ok',
-      options: [{ value: 'p1', label: 'قم' }],
-    });
-    expect(boxes.city).toBeUndefined();
-  });
-
-  it('does not request the province fallback when provinces already came in', async () => {
-    getJson.mockResolvedValueOnce({
-      provinces: [{ id: 'p1', title: 'قم' }],
-      educationalDistricts: [],
-    });
+  it('does not send a separate field=province request when provinces are absent', async () => {
+    getJson.mockResolvedValueOnce({ educationalDistricts: [] });
     const boxes = await fetchLearnersFilterBoxes(
       {},
       TERM,
       NEST_LEARNERS_GRADES_PATHS
     );
     expect(getJson).toHaveBeenCalledTimes(1);
-    expect(boxes.province).toEqual({
-      status: 'ok',
-      options: [{ value: 'p1', label: 'قم' }],
-    });
-  });
-
-  it('keeps province absent when the fallback request fails', async () => {
-    getJson
-      .mockResolvedValueOnce({ educationalDistricts: [] })
-      .mockRejectedValueOnce(new Error('network'));
-    const boxes = await fetchLearnersFilterBoxes(
-      {},
-      TERM,
-      NEST_LEARNERS_GRADES_PATHS
-    );
     expect(boxes.province).toEqual({ status: 'absent' });
     expect(boxes.region).toEqual({ status: 'ok', options: [] });
   });

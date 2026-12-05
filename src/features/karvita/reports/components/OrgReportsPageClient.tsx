@@ -10,6 +10,7 @@ import { useUserStore } from '@/store/useUserStore';
 import type { ReportSlug } from '@/types/report-access';
 
 import {
+  alwaysShowAdvancedFilterButton,
   extraReportFilterKeysForRole,
   hiddenReportFilterKeysForRole,
   isOrgReportsRole,
@@ -62,6 +63,7 @@ export function OrgReportsPageClient({ slug }: OrgReportsPageClientProps) {
       canCompare,
       hiddenFilterKeys: hiddenReportFilterKeysForRole(activeUser?.role, slug),
       extraFilterKeys: extraReportFilterKeysForRole(activeUser?.role, slug),
+      alwaysShowAdvButton: alwaysShowAdvancedFilterButton(activeUser?.role, slug),
     }),
     [activeUser?.role, canCompare, slug]
   );
