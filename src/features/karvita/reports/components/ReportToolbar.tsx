@@ -29,7 +29,7 @@ const TOUCH = "max-lg:min-h-11";
 
 export function ReportToolbar({ page }: ReportToolbarProps) {
   const adv = page.advKeys;
-  const singleKey = adv.length === 1 ? adv[0]! : null;
+  const singleKey = !page.showAdvButton && adv.length === 1 ? adv[0]! : null;
   // در حالت انتخاب برای مقایسه، نوار انتخاب جای دکمه‌های مقایسه/PDF/اکسل می‌آید.
   const comparing =
     page.canCompare && !page.compareMode && page.compareSelecting;
@@ -64,7 +64,7 @@ export function ReportToolbar({ page }: ReportToolbarProps) {
           </KvFilterBarControl>
         ) : null}
 
-        {adv.length > 1 ? (
+        {page.showAdvButton ? (
           <KvButton
             type="button"
             appearance="secondary"

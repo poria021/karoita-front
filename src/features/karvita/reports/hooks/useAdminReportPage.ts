@@ -239,6 +239,8 @@ export type UseAdminReportPageOptions = {
   hiddenFilterKeys?: readonly ReportFilterKey[];
   /** فیلترهای اضافه‌ای که برای نقش روی این اسلاگ باید دیده شوند. */
   extraFilterKeys?: readonly ReportFilterKey[];
+  /** دکمهٔ «فیلتر پیشرفته» حتی با یک فیلتر هم نمایش داده شود. */
+  alwaysShowAdvButton?: boolean;
 };
 
 export function useAdminReportPage(
@@ -1368,6 +1370,9 @@ export function useAdminReportPage(
     filterBoxLoading,
     searchFilterBox,
     advKeys,
+    showAdvButton: options?.alwaysShowAdvButton
+      ? advKeys.length > 0
+      : advKeys.length > 1,
     advOpen,
     setAdvOpen,
     activeAdvCount,

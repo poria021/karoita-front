@@ -125,6 +125,55 @@ const HIDDEN_REPORT_FILTERS_BY_SLUG: Partial<
   scores: ['city'],
 };
 
+/**
+ * استثنای نقش + اسلاگ: فیلترهایی که با وجود denylist نقش باید دیده شوند.
+ * دانشگاه استانی در «عملکرد فراگیران» (scores) معلم راهنما را هم می‌بیند.
+ */
+const VISIBLE_REPORT_FILTERS_BY_ROLE_SLUG: Partial<
+  Record<UserRole, Partial<Record<ReportSlug, readonly ReportFilterKey[]>>>
+> = {
+  provincial_university: { scores: ['teacher'] },
+  // آموزش‌وپرورش منطقه در «عملکرد فراگیران»: منطقه هم دیده شود.
+  regional_edu_admin: { scores: ['region'] },
+};
+
+/**
+ * فیلترهای پیشرفتهٔ تضمین‌شده برای نقش + اسلاگ (حتی اگر در تعریف صفحه نباشند).
+ * دانشگاه استانی / عملکرد فراگیران: منطقه، دانشکده، مدرسه، استاد راهنما، معلم راهنما.
+ */
+const GUARANTEED_REPORT_FILTERS_BY_ROLE_SLUG: Partial<
+  Record<UserRole, Partial<Record<ReportSlug, readonly ReportFilterKey[]>>>
+> = {
+  provincial_university: {
+    scores: ['region', 'faculty', 'school', 'professor', 'teacher'],
+  },
+  // آموزش‌وپرورش منطقه در «عملکرد فراگیران»: منطقه، مدرسه و معلم راهنما.
+  regional_edu_admin: {
+    scores: ['region', 'school', 'teacher'],
+    // حضور و غیاب: مدرسه و معلم.
+    attendance: ['school', 'teacher'],
+  },
+  // دانشکده در «عملکرد فراگیران»: فقط مدرسه و استاد راهنما.
+  faculty_role: {
+    scores: ['school', 'professor'],
+    // لیست معلمان: فقط منطقه و مدرسه.
+    teachers: ['region', 'school'],
+  },
+};
+
+/**
+ * حذف اضافی نقش + اسلاگ (علاوه بر denylist نقش).
+ * دانشکده در «عملکرد فراگیران» فقط مدرسه و استاد راهنما دارد.
+ */
+const EXTRA_HIDDEN_REPORT_FILTERS_BY_ROLE_SLUG: Partial<
+  Record<UserRole, Partial<Record<ReportSlug, readonly ReportFilterKey[]>>>
+> = {
+  faculty_role: {
+    scores: ['province', 'region', 'faculty'],
+    teachers: ['province', 'city'],
+  },
+};
+
 function hiddenKeysOutsideAllowlist(
   allowed: readonly ReportFilterKey[]
 ): readonly ReportFilterKey[] {
@@ -290,7 +339,20 @@ export function hiddenReportFilterKeysForRole(
     ? hiddenKeysOutsideAllowlist(allowed)
     : (HIDDEN_REPORT_FILTERS_BY_ROLE[role as UserRole] ??
       NO_HIDDEN_REPORT_FILTERS);
-  return mergeHiddenFilterKeys(roleHidden, slugHidden);
+  const merged = mergeHiddenFilterKeys(
+    roleHidden,
+    slugHidden,
+    slug != null
+      ? EXTRA_HIDDEN_REPORT_FILTERS_BY_ROLE_SLUG[role as UserRole]?.[slug]
+      : undefined
+  );
+  const visible =
+    slug != null
+      ? VISIBLE_REPORT_FILTERS_BY_ROLE_SLUG[role as UserRole]?.[slug]
+      : undefined;
+  if (!visible?.length) return merged;
+  const force = new Set(visible);
+  return merged.filter((key) => !force.has(key));
 }
 
 /**
@@ -302,6 +364,11 @@ export function extraReportFilterKeysForRole(
   slug?: ReportSlug
 ): readonly ReportFilterKey[] {
   if (typeof role !== 'string') return NO_HIDDEN_REPORT_FILTERS;
+  const guaranteed =
+    slug != null
+      ? GUARANTEED_REPORT_FILTERS_BY_ROLE_SLUG[role as UserRole]?.[slug]
+      : undefined;
+  if (guaranteed?.length) return guaranteed;
   const extras =
     ALLOWED_REPORT_FILTERS_BY_ROLE[role as UserRole] ??
     NO_HIDDEN_REPORT_FILTERS;
@@ -311,6 +378,20 @@ export function extraReportFilterKeysForRole(
   if (!slugHidden?.length) return extras;
   const banned = new Set(slugHidden);
   return extras.filter((key) => !banned.has(key));
+}
+
+/**
+ * برای نقش + اسلاگی که فیلترهایشان تضمین شده، همیشه دکمهٔ «فیلتر پیشرفته» نمایش داده
+ * می‌شود (حتی اگر فقط یک فیلتر بماند).
+ */
+export function alwaysShowAdvancedFilterButton(
+  role: UserRole | string | null | undefined,
+  slug?: ReportSlug
+): boolean {
+  if (typeof role !== 'string' || slug == null) return false;
+  return Boolean(
+    GUARANTEED_REPORT_FILTERS_BY_ROLE_SLUG[role as UserRole]?.[slug]?.length
+  );
 }
 
 /**
