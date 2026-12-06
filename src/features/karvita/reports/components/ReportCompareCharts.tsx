@@ -7,6 +7,7 @@ import { KvCard } from '@/components/shared/KvCard';
 import { KvTypography } from '@/components/shared/KvTypography';
 import { cn } from '@/lib/utils';
 import type { ReportCompareItem } from '@/types/reports';
+import { formatScore } from '@/utils/formatScore';
 import { toPersianDigits } from '@/utils/persianDigits';
 
 type ReportCompareChartsProps = {
@@ -99,7 +100,7 @@ export function ReportCompareCharts({
   title = 'مقایسهٔ میله‌ای شاخص‌ها',
   yDomain,
   yTicks = PCT_TICKS,
-  formatValue = formatPct,
+  formatValue,
   barSize = 10,
   chartHeight = BAR_CHART_HEIGHT,
   fillHeight = false,
@@ -176,7 +177,11 @@ export function ReportCompareCharts({
           yDomain={yDomain}
           yTicks={yTicks}
           ariaLabel={`نمودار میله‌ای ${metricLabel}`}
-          formatValue={formatValue}
+          formatValue={
+            formatValue ??
+            ((v: number) =>
+              metricKey === 'score' ? `${formatScore(v)}٪` : formatPct(v))
+          }
           xTickFormatter={(value) => truncate(String(value), 14)}
         />
       </KvCard>

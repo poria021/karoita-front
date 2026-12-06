@@ -10,7 +10,7 @@ import { workbenchBoxToneClass } from '@/lib/workbench-grid';
 import type { LessonReportFilter } from '@/services/reports/real/lesson-reports.api';
 import type { UserRole } from '@/types/auth';
 import type { ReportCompareItem } from '@/types/reports';
-import { toPersianDigits } from '@/utils/persianDigits';
+import { formatScore } from '@/utils/formatScore';
 
 import { useDashboardCourseGradeAverages } from '../hooks/useDashboardCourseGradeAverages';
 import {
@@ -26,7 +26,7 @@ const Y_TICKS = [0, 5, 10, 15, 20];
 const BRAND_BAR_COLOR = COURSE_BAR_BASE_COLOR;
 
 function formatAverage(value: number): string {
-  return toPersianDigits(Math.round(value * 10) / 10);
+  return formatScore(value);
 }
 
 export type DashboardCourseAveragesChartProps = LessonReportFilter & {

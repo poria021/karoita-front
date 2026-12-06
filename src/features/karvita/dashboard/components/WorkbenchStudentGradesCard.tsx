@@ -7,6 +7,7 @@ import { KvTypography } from '@/components/shared/KvTypography';
 import { cn } from '@/lib/utils';
 import { workbenchBoxToneClass } from '@/lib/workbench-grid';
 import type { UserRole } from '@/types/auth';
+import { formatScore } from '@/utils/formatScore';
 import { toPersianDigits } from '@/utils/persianDigits';
 
 import { useDashboardLearnerAverageScore } from '../hooks/useDashboardLearnerAverageScore';
@@ -93,7 +94,7 @@ export function WorkbenchStudentGradesCard({
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-kv-pair text-center">
           <span className="flex items-baseline gap-1.5">
             <span className="font-sans text-4xl font-black leading-none tabular-nums text-kv-text">
-              {toPersianDigits(averageScore)}
+              {formatScore(averageScore)}
             </span>
             <span className="text-xs leading-none text-kv-text-faint">
               از ۲۰

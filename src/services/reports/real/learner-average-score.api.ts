@@ -74,7 +74,7 @@ export function combineLearnerAverageScores(
   }
   if (scoreCount === 0) return EMPTY_LEARNER_AVERAGE_SCORE;
   return {
-    averageScore: Math.round((weightedSum / scoreCount) * 10) / 10,
+    averageScore: Math.round((weightedSum / scoreCount) * 100) / 100,
     learnerCount,
     scoreCount,
   };

@@ -2,6 +2,7 @@
 
 import { cn } from '@/lib/utils';
 import type { ReportCompareItem } from '@/types/reports';
+import { formatScore } from '@/utils/formatScore';
 import { toPersianDigits } from '@/utils/persianDigits';
 
 type ReportCompareItemCardsProps = {
@@ -100,7 +101,7 @@ export function ReportCompareItemCards({
                               : 'text-kv-text'
                           )}
                         >
-                          {toPersianDigits(v)}٪
+                          {key === 'score' ? formatScore(v) : toPersianDigits(v)}٪
                         </span>
                       </div>
                       <div

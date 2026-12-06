@@ -11,7 +11,7 @@ import { KvTypography } from '@/components/shared/KvTypography';
 import { KvBusySurface } from '@/components/shared/table/KvBusySurface';
 import { StatusBadge } from '@/features/karvita/reports/components/ReportCells';
 import type { AdminReportPageModel } from '@/features/karvita/reports/hooks/useAdminReportPage';
-import { toPersianDigits } from '@/utils/persianDigits';
+import { formatScore } from '@/utils/formatScore';
 
 type ReportLearnerDialogsProps = {
   page: AdminReportPageModel;
@@ -86,7 +86,7 @@ export function ReportLearnerDialogs({ page }: ReportLearnerDialogsProps) {
                       <KvTypography as="span" variant="caption" tone="muted">
                         نمره پایانی{' '}
                         <b>
-                          {c.average === null ? '—' : toPersianDigits(c.average)}
+                          {formatScore(c.average)}
                         </b>
                       </KvTypography>
                       {c.status ? <StatusBadge status={c.status} /> : null}

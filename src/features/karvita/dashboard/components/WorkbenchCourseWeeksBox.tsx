@@ -10,6 +10,7 @@ import {
 } from '@/features/karvita/daily-approvals/constants';
 import { cn } from '@/lib/utils';
 import { workbenchBoxToneClass } from '@/lib/workbench-grid';
+import { formatScore } from '@/utils/formatScore';
 import { toPersianDigits } from '@/utils/persianDigits';
 
 import type { LearnerCourseWeekRow } from '../lib/learner-workbench';
@@ -22,7 +23,7 @@ export type WorkbenchCourseWeeksBoxProps = {
 
 function formatGrade(value: number | null): string {
   if (value == null || !Number.isFinite(value)) return '—';
-  return toPersianDigits(Number(value.toFixed(2)));
+  return formatScore(value);
 }
 
 /**

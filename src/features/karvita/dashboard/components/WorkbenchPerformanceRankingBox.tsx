@@ -10,7 +10,7 @@ import { KvTypography } from '@/components/shared/KvTypography';
 import { cn } from '@/lib/utils';
 import { workbenchBoxToneClass } from '@/lib/workbench-grid';
 import { RouteService } from '@/services/route.service';
-import { toPersianDigits } from '@/utils/persianDigits';
+import { formatScore } from '@/utils/formatScore';
 
 import { useDashboardPerformanceRanking } from '../hooks/useDashboardPerformanceRanking';
 import {
@@ -49,10 +49,6 @@ function itemColor(index: number): string {
 
 function truncate(text: string, max: number): string {
   return text.length > max ? `${text.slice(0, max - 1)}…` : text;
-}
-
-function formatScore(value: number): string {
-  return toPersianDigits(Math.round(value * 100) / 100);
 }
 
 /**
