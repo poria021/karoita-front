@@ -19,6 +19,7 @@ import { ReportCompareItemCards } from '@/features/karvita/reports/components/Re
 import { cn } from '@/lib/utils';
 import type { ReportCompareItem } from '@/types/reports';
 import { faIcons } from '@/utils/iconMap';
+import { formatScore } from '@/utils/formatScore';
 import { toPersianDigits } from '@/utils/persianDigits';
 
 type ReportCompareMatrixProps = {
@@ -63,10 +64,12 @@ function clampPct(value: number): number {
 
 /** مقدار + نوار کوچک متناسب با مقدار (۰ تا ۱۰۰). */
 function ValueBar({
+  metricKey,
   value,
   color,
   best,
 }: {
+  metricKey: string;
   value: number | null;
   color: string;
   best: boolean;
@@ -82,7 +85,7 @@ function ValueBar({
           best ? 'text-kv-success-soft-fg' : 'text-kv-text'
         )}
       >
-        {formatPct(value)}
+        {metricKey === 'score' ? `${formatScore(value)}٪` : formatPct(value)}
       </span>
       <span
         aria-hidden
@@ -269,6 +272,7 @@ export function ReportCompareMatrix({
                   return (
                     <KvTableCell key={key}>
                       <ValueBar
+                        metricKey={key}
                         value={value}
                         color={itemColor(index)}
                         best={value !== null && value === bestByMetric.get(key)}

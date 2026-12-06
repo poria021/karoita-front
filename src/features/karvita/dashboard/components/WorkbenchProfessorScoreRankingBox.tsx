@@ -21,7 +21,7 @@ import {
 } from '@/lib/workbench-grid';
 import { RouteService } from '@/services/route.service';
 import type { UserRole } from '@/types/auth';
-import { toPersianDigits } from '@/utils/persianDigits';
+import { formatScore } from '@/utils/formatScore';
 
 import { useDashboardProfessorScoreRanking } from '../hooks/useDashboardProfessorScoreRanking';
 import { facultyBoxSourceFor } from '../lib/faculty-box-source';
@@ -57,10 +57,6 @@ const CHART_HEIGHT = 260;
 
 function truncate(text: string, max: number): string {
   return text.length > max ? `${text.slice(0, max - 1)}…` : text;
-}
-
-function formatScore(value: number): string {
-  return toPersianDigits(Math.round(value * 100) / 100);
 }
 
 /**

@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import type { AdminReportPageModel } from '@/features/karvita/reports/hooks/useAdminReportPage';
 import type { ReportColumnDef, ReportRow } from '@/types/reports';
 import { faIcons } from '@/utils/iconMap';
+import { formatScore } from '@/utils/formatScore';
 import { toPersianDigits } from '@/utils/persianDigits';
 
 /** رندر مشترک سلول‌های گزارش — هم جدول دسکتاپ هم کارت‌های موبایل/تبلت. */
@@ -97,7 +98,7 @@ export function cellContent(
       const v = row[col.sortKey ?? col.id];
       return typeof v === 'number' ? (
         <span className="whitespace-nowrap tabular-nums">
-          {toPersianDigits(Math.round(v * 100) / 100)}
+          {formatScore(v)}
         </span>
       ) : (
         '—'
