@@ -1,5 +1,5 @@
 /**
- * HTTP حساب ادمین Nest — GET/POST `/api/v1/admin/admins` و GET/PUT `/{id}`.
+ * HTTP حساب ادمین Nest — GET/POST `/api/v1/admin/admins` و GET/PUT/DELETE `/{id}`.
  * مسیر نسبت به `NEXT_PUBLIC_API_URL` (`.../api`).
  */
 import { apiClient } from '@/services/api-client';
@@ -72,6 +72,11 @@ export const adminsApi = {
       if (mapped) return mapped;
     }
     return adminsApi.getById(id, token);
+  },
+
+  /** DELETE /api/v1/admin/admins/{id} — ۲۰۴؛ فقط سوپرادمین (حذف سخت + ابطال نشست‌ها). */
+  remove(id: string, token?: string) {
+    return apiClient.deleteMaybeJson<null>(NEST_ADMINS_PATHS.byId(id), token);
   },
 };
 
