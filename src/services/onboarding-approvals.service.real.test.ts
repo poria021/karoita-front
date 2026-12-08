@@ -122,6 +122,21 @@ describe('OnboardingApprovalsService real — staff admins in approved list', ()
     expect(page.items.some((item) => item.id === 'adm-1')).toBe(true);
   });
 
+  it('does not list super admins', async () => {
+    vi.mocked(adminsApi.list).mockResolvedValue({
+      data: [
+        staffAdmin({ id: 'adm-1', role: 'assistant_admin' }),
+        staffAdmin({ id: 'sa-1', role: 'super_admin' }),
+      ],
+      hasNextPage: false,
+    });
+
+    const page = await OnboardingApprovalsService.listPage(baseFilters);
+
+    expect(page.items.map((item) => item.id)).toEqual(['adm-1', 'user-1']);
+    expect(page.items.some((item) => item.role === 'super_admin')).toBe(false);
+  });
+
   it.each(['pending_admin', 'rejected'] as const)(
     'does not fetch admins on the %s tab',
     async (status) => {

@@ -68,7 +68,7 @@ function staffAdminToApprovalUser(
 
 /**
  * دستیار ادمین / ادمین کل از `GET /admin/admins` می‌آیند، نه `GET /users`.
- * ادمین فعال = «تاییدشده»؛ فقط در تب تاییدشده و بدون فیلتر استان (ادمین استان ندارد) برمی‌گردد.
+ * فقط دستیار ادمین فعال = «تاییدشده» (ادمین کل در این لیست نمایش داده نمی‌شود)؛ فقط در تب تاییدشده و بدون فیلتر استان (ادمین استان ندارد) برمی‌گردد.
  * خطای این واکشی نباید کل لیست کاربران را خراب کند.
  */
 async function listStaffAdminApprovalUsers(
@@ -93,7 +93,10 @@ async function listStaffAdminApprovalUsers(
       .toLowerCase();
 
     return rows
-      .filter((admin) => admin.statusName === 'active')
+      .filter(
+        (admin) =>
+          admin.statusName === 'active' && admin.role === 'assistant_admin'
+      )
       .map(staffAdminToApprovalUser)
       .filter((user) => {
         if (!q) return true;
