@@ -20,6 +20,7 @@ import {
   OnboardingApprovalsService,
 } from '@/services/onboarding-approvals.service';
 import { useDashboardModuleCache } from '@/store/useDashboardModuleCache';
+import { isStaffAdminRole } from '@/types/role-taxonomy';
 import type {
   ApprovalFilterTab,
   OnboardingApprovalUser,
@@ -35,6 +36,10 @@ import {
 const ONBOARDING_TAB_KEYS = ONBOARDING_APPROVAL_TABS.map(
   (item) => item.key
 ) as ApprovalFilterTab[];
+
+/** دستیار ادمین / ادمین کل در لیست نمایش داده می‌شوند ولی از مسیر /users قابل رد یا حذف نیستند. */
+const STAFF_ADMIN_ACTION_BLOCKED_MESSAGE =
+  'این عملیات برای حساب ادمین از این بخش پشتیبانی نمی‌شود.';
 
 type OnboardingChrome = {
   tab: ApprovalFilterTab;
@@ -174,6 +179,10 @@ export function useOnboardingApprovalsPage() {
 
   const submitReject = useCallback(
     async (user: OnboardingApprovalUser) => {
+      if (!IS_MOCK_MODE && isStaffAdminRole(user.role)) {
+        toast.error(STAFF_ADMIN_ACTION_BLOCKED_MESSAGE);
+        return;
+      }
       if (!rejectReason.trim()) {
         toast.warning(
           'لطفاً علت نقص یا عدم تایید مدارک را بنویسید یا انتخاب کنید.'
@@ -203,6 +212,11 @@ export function useOnboardingApprovalsPage() {
 
   const deleteUser = useCallback(
     (user: OnboardingApprovalUser) => {
+      if (!IS_MOCK_MODE && isStaffAdminRole(user.role)) {
+        toast.error(STAFF_ADMIN_ACTION_BLOCKED_MESSAGE);
+        return;
+      }
+
       let snapshot: OnboardingApprovalUser[] = [];
       let snapshotTotal = 0;
       const wasSelected = selectedId === user.id;

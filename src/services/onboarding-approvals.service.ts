@@ -1,5 +1,6 @@
 import { IS_MOCK_MODE, throwRealModeNotImplemented } from '@/lib/api-mode';
 import { delayMockAdminListPage } from '@/lib/mock-admin-list-delay';
+import { adminsApi } from '@/services/admin-user-creation/real/admins.api';
 import { subscribeMockAuthUsers } from '@/services/auth/mock/mock-auth.store';
 import { mapNestAuthUser } from '@/services/auth/real/nest-auth-mappers';
 import { assertMockClientHasPermission } from '@/services/mock/mock-authz';
@@ -12,6 +13,7 @@ import {
   restoreMockApprovalUser,
 } from '@/services/onboarding-approvals/mock/mock-onboarding-approvals';
 import { usersApi } from '@/services/users/users.api';
+import type { StaffAdminAccount } from '@/types/admin-user-creation';
 import type {
   ListOnboardingApprovalsFilters,
   ListOnboardingApprovalsPage,
@@ -23,8 +25,13 @@ import {
   estimateHasNextPageTotal,
   sliceOffsetLimitPage,
 } from '@/utils/offset-limit-page';
+import { persianToEnglishDigits } from '@/utils/persianDigits';
 
 export const ONBOARDING_APPROVALS_PAGE_SIZE = DEFAULT_PAGE_LIMIT;
+
+/** سقف صفحه‌های واکشی ادمین‌ها (تعداد ادمین‌ها کم است؛ فقط محافظ حلقه). */
+const STAFF_ADMIN_FETCH_PAGE_SIZE = 100;
+const STAFF_ADMIN_FETCH_MAX_PAGES = 10;
 
 function requireOnboardingReview(): void {
   if (!IS_MOCK_MODE) {
@@ -42,6 +49,65 @@ function nestStatusLabel(
   return 'PENDING';
 }
 
+function staffAdminToApprovalUser(
+  admin: StaffAdminAccount
+): OnboardingApprovalUser {
+  const fullName = `${admin.firstName} ${admin.lastName}`.trim();
+  return {
+    id: admin.id,
+    mobile: admin.mobile,
+    role: admin.role,
+    firstName: admin.firstName,
+    lastName: admin.lastName,
+    approved: true,
+    docStatus: 'approved',
+    hasPassword: true,
+    fullName: fullName || 'ثبت‌نشده',
+  };
+}
+
+/**
+ * دستیار ادمین / ادمین کل از `GET /admin/admins` می‌آیند، نه `GET /users`.
+ * ادمین فعال = «تاییدشده»؛ فقط در تب تاییدشده و بدون فیلتر استان (ادمین استان ندارد) برمی‌گردد.
+ * خطای این واکشی نباید کل لیست کاربران را خراب کند.
+ */
+async function listStaffAdminApprovalUsers(
+  filters: ListOnboardingApprovalsFilters
+): Promise<OnboardingApprovalUser[]> {
+  if (filters.status !== 'approved') return [];
+  if (filters.province && filters.province !== 'all') return [];
+
+  try {
+    const rows: StaffAdminAccount[] = [];
+    for (let page = 1; page <= STAFF_ADMIN_FETCH_MAX_PAGES; page += 1) {
+      const result = await adminsApi.list({
+        page,
+        limit: STAFF_ADMIN_FETCH_PAGE_SIZE,
+      });
+      rows.push(...result.data);
+      if (!result.hasNextPage) break;
+    }
+
+    const q = persianToEnglishDigits(filters.query ?? '')
+      .trim()
+      .toLowerCase();
+
+    return rows
+      .filter((admin) => admin.statusName === 'active')
+      .map(staffAdminToApprovalUser)
+      .filter((user) => {
+        if (!q) return true;
+        const haystack = [user.fullName, user.id, persianToEnglishDigits(user.mobile)]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        return haystack.includes(q);
+      });
+  } catch {
+    return [];
+  }
+}
+
 /**
  * صف تأیید مدرک هویت. فیلتر Nest روی `status` است نه `docStatus`.
  * قبل از PATCH باید GET شود وگرنه فیلدهای اجباری خالی می‌مانند.
@@ -51,11 +117,16 @@ export const OnboardingApprovalsService = {
     filters: ListOnboardingApprovalsFilters
   ): Promise<ListOnboardingApprovalsPage> {
     if (!IS_MOCK_MODE) {
+      const limit = filters.limit ?? ONBOARDING_APPROVALS_PAGE_SIZE;
+      const offset = filters.offset ?? 0;
+
+      const staff = await listStaffAdminApprovalUsers(filters);
+
+      // صفحهٔ اول همهٔ ادمین‌ها را جلوی کاربران می‌گذارد؛ offset صفحه‌های بعدی
+      // (مجموع آیتم‌های لود‌شده) باید تعداد ادمین‌ها را کم کند تا صفحه‌بندی /users جابه‌جا نشود.
+      const userOffset = Math.max(0, offset - staff.length);
       const nestStatus = nestStatusLabel(filters.status);
-      const page =
-        Math.floor(
-          (filters.offset ?? 0) / (filters.limit ?? ONBOARDING_APPROVALS_PAGE_SIZE)
-        ) + 1;
+      const page = Math.floor(userOffset / limit) + 1;
 
       const nestFilters: Record<string, unknown> = { status: nestStatus };
       if (filters.query?.trim()) nestFilters.firstName = filters.query.trim();
@@ -65,7 +136,7 @@ export const OnboardingApprovalsService = {
 
       const raw = await usersApi.list({
         page,
-        limit: filters.limit ?? ONBOARDING_APPROVALS_PAGE_SIZE,
+        limit,
         filters: JSON.stringify(nestFilters),
       });
 
@@ -74,13 +145,11 @@ export const OnboardingApprovalsService = {
         return { ...u, fullName: `${u.firstName} ${u.lastName}`.trim() };
       });
 
+      const items = offset === 0 ? [...staff, ...users] : users;
+
       return {
-        items: users,
-        total: estimateHasNextPageTotal(
-          filters.offset ?? 0,
-          users.length,
-          raw.hasNextPage
-        ),
+        items,
+        total: estimateHasNextPageTotal(offset, items.length, raw.hasNextPage),
         hasMore: raw.hasNextPage,
         provinces: [],
       };
