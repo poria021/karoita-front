@@ -156,7 +156,7 @@ export function useOnboardingApprovalsPage() {
     async (user: OnboardingApprovalUser) => {
       setActionBusy(true);
       try {
-        await OnboardingApprovalsService.approveIdentityDoc(user.id);
+        await OnboardingApprovalsService.approveIdentityDoc(user.id, user.role);
         setSelectedId(null);
         setShowRejectForm(false);
         setRejectReason('');

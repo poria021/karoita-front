@@ -66,6 +66,22 @@ describe('OnboardingApprovalsService real — assistant admin actions', () => {
     expect(adminsApi.remove).not.toHaveBeenCalled();
   });
 
+  it('re-approves an assistant admin by setting status active (1)', async () => {
+    vi.mocked(adminsApi.update).mockResolvedValue({
+      ...assistantAdmin,
+      statusName: 'active',
+    });
+
+    const result = await OnboardingApprovalsService.approveIdentityDoc(
+      'adm-1',
+      'assistant_admin'
+    );
+
+    expect(adminsApi.update).toHaveBeenCalledWith('adm-1', { status: 1 });
+    expect(usersApi.getById).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ id: 'adm-1', docStatus: 'approved' });
+  });
+
   it('rejects an assistant admin by setting status inactive (2)', async () => {
     vi.mocked(adminsApi.update).mockResolvedValue(assistantAdmin);
 

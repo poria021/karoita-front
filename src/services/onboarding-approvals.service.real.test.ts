@@ -137,18 +137,38 @@ describe('OnboardingApprovalsService real — staff admins in approved list', ()
     expect(page.items.some((item) => item.role === 'super_admin')).toBe(false);
   });
 
-  it.each(['pending_admin', 'rejected'] as const)(
-    'does not fetch admins on the %s tab',
-    async (status) => {
-      const page = await OnboardingApprovalsService.listPage({
-        ...baseFilters,
-        status,
-      });
+  it('does not fetch admins on the pending_admin tab', async () => {
+    const page = await OnboardingApprovalsService.listPage({
+      ...baseFilters,
+      status: 'pending_admin',
+    });
 
-      expect(adminsApi.list).not.toHaveBeenCalled();
-      expect(page.items.map((item) => item.id)).toEqual(['user-1']);
-    }
-  );
+    expect(adminsApi.list).not.toHaveBeenCalled();
+    expect(page.items.map((item) => item.id)).toEqual(['user-1']);
+  });
+
+  it('lists inactive assistant admins (not active ones) on the rejected tab', async () => {
+    vi.mocked(adminsApi.list).mockResolvedValue({
+      data: [
+        staffAdmin({ id: 'adm-1', statusName: 'active' }),
+        staffAdmin({ id: 'adm-2', statusName: 'inactive' }),
+        staffAdmin({ id: 'sa-1', role: 'super_admin', statusName: 'inactive' }),
+      ],
+      hasNextPage: false,
+    });
+
+    const page = await OnboardingApprovalsService.listPage({
+      ...baseFilters,
+      status: 'rejected',
+    });
+
+    expect(page.items.map((item) => item.id)).toEqual(['adm-2', 'user-1']);
+    expect(page.items[0]).toMatchObject({
+      role: 'assistant_admin',
+      approved: false,
+      docStatus: 'rejected',
+    });
+  });
 
   it('does not fetch admins when a province filter is active', async () => {
     const page = await OnboardingApprovalsService.listPage({

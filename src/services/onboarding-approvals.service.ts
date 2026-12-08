@@ -1,7 +1,10 @@
 import { IS_MOCK_MODE, throwRealModeNotImplemented } from '@/lib/api-mode';
 import { delayMockAdminListPage } from '@/lib/mock-admin-list-delay';
 import { adminsApi } from '@/services/admin-user-creation/real/admins.api';
-import { NEST_ADMIN_STATUS_INACTIVE } from '@/services/admin-user-creation/real/to-nest-admin-create';
+import {
+  NEST_ADMIN_STATUS_ACTIVE,
+  NEST_ADMIN_STATUS_INACTIVE,
+} from '@/services/admin-user-creation/real/to-nest-admin-create';
 import { subscribeMockAuthUsers } from '@/services/auth/mock/mock-auth.store';
 import { mapNestAuthUser } from '@/services/auth/real/nest-auth-mappers';
 import { assertMockClientHasPermission } from '@/services/mock/mock-authz';
@@ -55,14 +58,15 @@ function staffAdminToApprovalUser(
   admin: StaffAdminAccount
 ): OnboardingApprovalUser {
   const fullName = `${admin.firstName} ${admin.lastName}`.trim();
+  const active = admin.statusName === 'active';
   return {
     id: admin.id,
     mobile: admin.mobile,
     role: admin.role,
     firstName: admin.firstName,
     lastName: admin.lastName,
-    approved: true,
-    docStatus: 'approved',
+    approved: active,
+    docStatus: active ? 'approved' : 'rejected',
     hasPassword: true,
     fullName: fullName || 'ثبت‌نشده',
   };
@@ -70,13 +74,15 @@ function staffAdminToApprovalUser(
 
 /**
  * دستیار ادمین / ادمین کل از `GET /admin/admins` می‌آیند، نه `GET /users`.
- * فقط دستیار ادمین فعال = «تاییدشده» (ادمین کل در این لیست نمایش داده نمی‌شود)؛ فقط در تب تاییدشده و بدون فیلتر استان (ادمین استان ندارد) برمی‌گردد.
+ * دستیار ادمین فعال = «تاییدشده»، غیرفعال = «ردشده» (ادمین کل در این لیست نمایش داده نمی‌شود)؛
+ * در تب در‌انتظار برنمی‌گردد و با فیلتر استان هم نیست (ادمین استان ندارد).
  * خطای این واکشی نباید کل لیست کاربران را خراب کند.
  */
 async function listStaffAdminApprovalUsers(
   filters: ListOnboardingApprovalsFilters
 ): Promise<OnboardingApprovalUser[]> {
-  if (filters.status !== 'approved') return [];
+  if (filters.status === 'pending_admin') return [];
+  const wantedStatus = filters.status === 'approved' ? 'active' : 'inactive';
   if (filters.province && filters.province !== 'all') return [];
 
   try {
@@ -97,7 +103,8 @@ async function listStaffAdminApprovalUsers(
     return rows
       .filter(
         (admin) =>
-          admin.statusName === 'active' && admin.role === 'assistant_admin'
+          admin.statusName === wantedStatus &&
+          admin.role === 'assistant_admin'
       )
       .map(staffAdminToApprovalUser)
       .filter((user) => {
@@ -176,9 +183,22 @@ export const OnboardingApprovalsService = {
     };
   },
 
-  /** `documentStatus: CONFIRM` — اول GET تا فیلدهای اجباری خالی نروند. */
-  async approveIdentityDoc(userId: string): Promise<OnboardingApprovalUser> {
+  /**
+   * `documentStatus: CONFIRM` — اول GET تا فیلدهای اجباری خالی نروند.
+   * دستیار ادمین: `PUT /admin/admins/{id}` با `status: active`.
+   */
+  async approveIdentityDoc(
+    userId: string,
+    role?: string
+  ): Promise<OnboardingApprovalUser> {
     if (!IS_MOCK_MODE) {
+      if (isStaffAdminRole(role)) {
+        const admin = await adminsApi.update(userId, {
+          status: NEST_ADMIN_STATUS_ACTIVE,
+        });
+        return staffAdminToApprovalUser(admin);
+      }
+
       const current = await usersApi.getById(userId);
 
       const raw = await usersApi.update(userId, {
