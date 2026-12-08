@@ -1,6 +1,7 @@
 import { IS_MOCK_MODE, throwRealModeNotImplemented } from '@/lib/api-mode';
 import { delayMockAdminListPage } from '@/lib/mock-admin-list-delay';
 import { adminsApi } from '@/services/admin-user-creation/real/admins.api';
+import { NEST_ADMIN_STATUS_INACTIVE } from '@/services/admin-user-creation/real/to-nest-admin-create';
 import { subscribeMockAuthUsers } from '@/services/auth/mock/mock-auth.store';
 import { mapNestAuthUser } from '@/services/auth/real/nest-auth-mappers';
 import { assertMockClientHasPermission } from '@/services/mock/mock-authz';
@@ -20,6 +21,7 @@ import type {
   OnboardingApprovalProvince,
   OnboardingApprovalUser,
 } from '@/types/onboarding-approvals';
+import { isStaffAdminRole } from '@/types/role-taxonomy';
 import {
   DEFAULT_PAGE_LIMIT,
   estimateHasNextPageTotal,
@@ -202,10 +204,13 @@ export const OnboardingApprovalsService = {
 
   /**
    * `documentStatus: REJECT`. در Swagger، `rejectDescription` آبجکت تکی است نه آرایه.
+   * برای دستیار ادمین (`role` از نوع staff) رکورد در `/users` نیست؛ رد صلاحیت =
+   * `PUT /admin/admins/{id}` با `status: inactive` (دلیل در بک‌اند ادمین ذخیره نمی‌شود).
    */
   async rejectIdentityDoc(
     userId: string,
-    reason: string
+    reason: string,
+    role?: string
   ): Promise<OnboardingApprovalUser> {
     if (!IS_MOCK_MODE) {
       const trimmed = reason.trim();
@@ -213,6 +218,18 @@ export const OnboardingApprovalsService = {
         throw new Error(
           'لطفاً علت نقص یا عدم تایید مدارک را بنویسید یا انتخاب کنید.'
         );
+      }
+
+      if (isStaffAdminRole(role)) {
+        const admin = await adminsApi.update(userId, {
+          status: NEST_ADMIN_STATUS_INACTIVE,
+        });
+        return {
+          ...staffAdminToApprovalUser(admin),
+          approved: false,
+          docStatus: 'rejected',
+          adminRequestMessage: trimmed,
+        };
       }
 
       const current = await usersApi.getById(userId);
@@ -265,11 +282,16 @@ export const OnboardingApprovalsService = {
   },
 
   /**
-   * DELETE /api/v1/users/{id} — لایو ۲۰۴.
+   * DELETE /api/v1/users/{id} — لایو ۲۰۴؛ برای دستیار ادمین
+   * DELETE /api/v1/admin/admins/{id} (فقط سوپرادمین).
    * در mock رکورد را برمی‌دارد و برای لغو نگه می‌دارد.
    */
-  async deleteUser(userId: string): Promise<void> {
+  async deleteUser(userId: string, role?: string): Promise<void> {
     if (!IS_MOCK_MODE) {
+      if (isStaffAdminRole(role)) {
+        await adminsApi.remove(userId);
+        return;
+      }
       await usersApi.remove(userId);
       return;
     }
