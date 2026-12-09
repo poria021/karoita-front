@@ -491,7 +491,18 @@ export function isOrgReportGranted(
   return granted?.includes(slug) ?? false;
 }
 
-/** مقایسه فقط روی گزارشی که فعال است و زیرمجوزش (فقط ماکت) آمده باشد. */
+/**
+ * نقش‌هایی که مقایسهٔ گزارش‌های COMPARE_REPORT_SLUGS برایشان همراه با خودِ گزارش
+ * فعال است (بدون نیاز به زیرمجوز جدا در لیست `compare` سرور).
+ * - سازمان مرکزی: عملکرد دانشکده‌ها و عملکرد استان‌ها.
+ * - دانشگاه استانی: عملکرد دانشکده‌ها (در کاتالوگ این نقش فقط همین اسلاگ مقایسه‌پذیر است).
+ */
+const COMPARE_WITH_REPORT_ROLES = new Set<OrgReportsRole>([
+  'central_organization',
+  'provincial_university',
+]);
+
+/** مقایسه فقط روی گزارشی که فعال است و زیرمجوزش (یا فعال‌بودن همراه گزارش برای نقش) آمده باشد. */
 export function canCompareOrgGrantedSlug(
   role: UserRole | string | null | undefined,
   slug: ReportSlug,
@@ -500,10 +511,9 @@ export function canCompareOrgGrantedSlug(
 ): boolean {
   if (!isOrgReportGranted(role, slug, granted)) return false;
   if (compare.includes(slug)) return true;
-  // سازمان مرکزی: مقایسهٔ عملکرد دانشکده‌ها/استان‌ها همراه با خودِ گزارش فعال است.
   return (
     REPORT_COMPARE_ENABLED &&
-    role === 'central_organization' &&
+    COMPARE_WITH_REPORT_ROLES.has(role as OrgReportsRole) &&
     COMPARE_REPORT_SLUGS.includes(slug)
   );
 }
