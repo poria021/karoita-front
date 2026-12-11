@@ -5,7 +5,7 @@ import type { OrgStructureCounts } from './org-structure-counts';
 import type { RoleUserCountsMap } from './role-user-counts';
 
 /** عدد معتبر و نامنفی؛ فیلد نیامده/خراب → ۰. */
-function count(value: unknown): number {
+export function count(value: unknown): number {
   return typeof value === 'number' && Number.isFinite(value) && value > 0
     ? Math.floor(value)
     : 0;
