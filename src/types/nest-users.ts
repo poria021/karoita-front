@@ -178,3 +178,12 @@ export type NestDashboardCountsDto = {
     university: number;
   };
 };
+
+/**
+ * کوئری `GET /api/v1/users/dashboard/counts`.
+ * `semesterId` باید ObjectId مونگو باشد؛ بک‌اند بدون آن (برای نقش‌هایی که میز کار
+ * شمارنده دارند) ۴۲۲ می‌دهد. محدودهٔ استان/دانشکده/منطقه/مدرسه را خود بک‌اند از توکن می‌گیرد.
+ */
+export type NestDashboardCountsQuery = {
+  semesterId?: string;
+};

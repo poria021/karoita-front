@@ -1331,7 +1331,7 @@ input[readonly]:-webkit-autofill {
  * فاصلهٔ امن صفحه داخل خودِ شیت چاپ با padding جبران می‌شود.
  */
 @page {
-  margin: 0;
+  margin: 8mm 12mm;
 }
 
 @media print {
@@ -1390,7 +1390,7 @@ input[readonly]:-webkit-autofill {
     top: auto !important;
     width: 100% !important;
     margin: 0 !important;
-    padding: 12mm !important;
+    padding: 0 12mm 12mm 12mm !important;
     box-sizing: border-box !important;
     pointer-events: auto !important;
     z-index: auto !important;

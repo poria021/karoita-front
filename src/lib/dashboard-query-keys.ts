@@ -75,6 +75,15 @@ export const DASHBOARD_QUERY = {
   usersDocumentsStatus: ['users', 'documents-status'] as const,
   /** `GET /users/dashboard/counts` — شمار مکان‌ها و کاربران هر نقش (میز کار ادمین). */
   usersDashboardCounts: ['users', 'dashboard-counts'] as const,
+  /**
+   * `GET /users/dashboard/counts?semesterId=` — کارت‌های شمارندهٔ میز کار هر نقش.
+   * شناسهٔ ترم و پودمان در کلید است تا با عوض‌شدن هرکدام دوباره گرفته شود؛
+   * زیر پیشوند `usersDashboardCounts` است تا همراه آن باطل شود.
+   */
+  dashboardCountCards: (role: string, termId = '', moduleId = '') =>
+    ['users', 'dashboard-counts', 'cards', role, termId, moduleId] as const,
+  /** نیم‌سال‌های بازِ ترمی/پودمانی که کارت‌های شمارنده با آن‌ها گرفته می‌شود. */
+  dashboardOpenSemesters: ['dashboard', 'open-semesters'] as const,
   /** ۳ استان/دانشکدهٔ ضعیف یا قوی روی میز کار ادمین. */
   performanceRanking: (entity: string, direction: string) =>
     ['reports', 'dashboard-performance', entity, direction] as const,
@@ -118,6 +127,13 @@ export function invalidateAcademicTermConsumers(
     }),
     queryClient.invalidateQueries({ queryKey: ['daily-approvals'] }),
     queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY.currentTerms }),
+    queryClient.invalidateQueries({
+      queryKey: DASHBOARD_QUERY.dashboardOpenSemesters,
+    }),
+    // دانشجو/مهارت‌آموزِ کارت‌های شمارنده وابسته به نیم‌سال‌اند.
+    queryClient.invalidateQueries({
+      queryKey: DASHBOARD_QUERY.usersDashboardCounts,
+    }),
     queryClient.invalidateQueries({
       queryKey: DASHBOARD_QUERY.internshipEnrollment,
     }),

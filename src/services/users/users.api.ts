@@ -2,6 +2,7 @@ import { apiClient } from '@/services/api-client';
 import { toSearchParams } from '@/services/nest-search-params';
 import type {
   NestDashboardCountsDto,
+  NestDashboardCountsQuery,
   NestDocumentsStatusDto,
   NestInfinityPaginationUserResponse,
   NestUpdateUserDto,
@@ -29,11 +30,16 @@ export const usersApi = {
     );
   },
 
-  /** GET /api/v1/users/dashboard/counts — فقط ادمین/سوپرادمین (میز کار). */
-  dashboardCounts(token?: string) {
+  /**
+   * GET /api/v1/users/dashboard/counts?semesterId= — کارت‌های شمارندهٔ میز کار.
+   * توکن کاربر کافی است؛ هیچ‌وقت provinceId/universityId/schoolId/districtId نفرستید.
+   * ۴۰۱ توکن نامعتبر، ۴۰۳ نقش بدون داشبورد، ۴۲۲ semesterId نامعتبر یا ناموجود.
+   */
+  dashboardCounts(query: NestDashboardCountsQuery = {}, token?: string) {
     return apiClient.getJson<NestDashboardCountsDto>(
       NEST_USERS_PATHS.dashboardCounts,
-      token
+      token,
+      { searchParams: toSearchParams(query) }
     );
   },
 
